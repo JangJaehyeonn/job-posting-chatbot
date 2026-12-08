@@ -2,7 +2,7 @@
 
 LLM_PROVIDER
 - none (기본): LLM 없이 근거 문장을 그대로 보여준다. CI와 키 없는 환경용.
-- ollama: 로컬 모델 (개발·평가). OLLAMA_MODEL 기본 qwen3:8b.
+- ollama: 로컬 모델 (개발·평가). OLLAMA_MODEL 기본 qwen3.5:4b.
 - anthropic: Claude (실운영). ANTHROPIC_MODEL 기본 claude-haiku-5-5. 하루 호출 상한으로 비용을 막는다.
 """
 
@@ -39,10 +39,12 @@ def make_llm() -> LLM | None:
         from llama_index.llms.ollama import Ollama
 
         return Ollama(
-            model=os.environ.get("OLLAMA_MODEL", "qwen3:8b"),
+            model=os.environ.get("OLLAMA_MODEL", "qwen3.5:4b"),
             base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
             temperature=0.1,
             request_timeout=120.0,
+            # 생각 과정 출력을 끄면 응답이 빨라지고 답변에 섞이지 않는다
+            thinking=os.environ.get("OLLAMA_THINKING", "false").lower() == "true",
         )
     if provider == "anthropic":
         from llama_index.llms.anthropic import Anthropic

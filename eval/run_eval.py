@@ -65,9 +65,11 @@ def main() -> int:
         message = q["question"]
         if q["category"] in {"analyze", "match"}:
             message = message.replace("(본문 붙여넣기)", "").strip() + "\n" + SAMPLE_POSTING
+        calls_before = bot.answerer.quota.used
         start = time.perf_counter()
         resp = bot.handle(message)
         elapsed = time.perf_counter() - start
+        llm_called = bot.answerer.quota.used > calls_before
         expected = EXPECTED_INTENT[q["category"]]
         rows.append(
             {
@@ -77,6 +79,7 @@ def main() -> int:
                 "intent": resp.intent,
                 "ok": resp.intent == expected,
                 "seconds": round(elapsed, 3),
+                "llm_called": llm_called,
                 "answer": resp.answer,
             }
         )
@@ -91,6 +94,8 @@ def main() -> int:
         "questions": len(rows),
         "intent_accuracy": round(sum(r["ok"] for r in rows) / len(rows), 3),
         "median_seconds": round(statistics.median(r["seconds"] for r in rows), 3),
+        "llm_calls": sum(r["llm_called"] for r in rows),
+        "median_llm_seconds": round(statistics.median([r["seconds"] for r in rows if r["llm_called"]] or [0]), 3),
         "by_category": {c: f"{sum(v)}/{len(v)}" for c, v in sorted(by_cat.items())},
         "misses": [f"{r['id']} {r['category']}: {r['intent']}" for r in rows if not r["ok"]],
     }

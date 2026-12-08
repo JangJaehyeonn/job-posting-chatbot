@@ -3,6 +3,9 @@ services:
     build: ./ai-server
     environment:
       SARAMIN_ACCESS_KEY: ${SARAMIN_ACCESS_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "8000:8000"
 

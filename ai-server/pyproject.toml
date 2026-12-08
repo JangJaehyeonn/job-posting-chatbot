@@ -11,6 +11,9 @@ dependencies = [
   "uvicorn[standard]>=0.30",
   "httpx>=0.27",
   "pydantic>=2.7",
+  "llama-index-core>=0.14",
+  "llama-index-llms-ollama>=0.12",
+  "llama-index-llms-anthropic>=0.13",
 ]
 
 [project.optional-dependencies]

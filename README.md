@@ -23,7 +23,8 @@ widget/embed.js  →  backend (Spring Boot, :8080)  →  ai-server (FastAPI, :80
 | `backend/` | 위젯용 API, AI 서버 장애 시 대체 응답, 상담원 이관 접수, 피드백 |
 | `widget/` | 어느 사이트에나 붙는 채팅 위젯 (의존성 없음) |
 | `demo/` | 위젯을 붙인 가상 채용 사이트 |
-| `eval/` | 평가 질문 세트 (초안 30문항) |
+| `eval/` | 평가 질문 30문항과 실행기 (`python eval/run_eval.py`) |
+| `ai-server/knowledge/` | 챗봇이 근거로 쓰는 안내 문서 (공고 읽는 법, 직무 설명, 사기 공고) |
 | `docs/adr/` | 결정 기록 |
 
 ## 실행
@@ -45,6 +46,9 @@ cd backend && mvn spring-boot:run
 | `SARAMIN_ACCESS_KEY` | 사람인 API 키. 없으면 샘플 모드 |
 | `CACHE_TTL_SECONDS` | 검색 결과 캐시 시간 (기본 21600) |
 | `SARAMIN_DAILY_LIMIT` | 하루 호출 상한 (기본 450, API 한도 500) |
+| `LLM_PROVIDER` | `none`(기본) · `ollama` · `anthropic` |
+| `OLLAMA_MODEL` | 기본 `qwen3:8b` |
+| `LLM_DAILY_LIMIT` | 하루 LLM 호출 상한 (기본 2000) |
 | `AI_SERVER_URL` | 백엔드가 부를 AI 서버 주소 |
 | `WIDGET_ALLOWED_ORIGINS` | 위젯을 붙일 사이트 (CORS) |
 
@@ -52,7 +56,8 @@ cd backend && mvn spring-boot:run
 
 - [x] MVP 뼈대: 검색·본문 분석·사기 신호·상담원 이관·피드백·임베드 위젯
 - [ ] 사람인 API 키 연결
-- [ ] LlamaIndex 근거 검색과 LLM 답변 (WBS 3.3)
+- [x] LlamaIndex 근거 검색(글자 2-gram BM25)과 LLM 답변, 평가 실행기 (WBS 3.3)
+- [ ] Ollama·Haiku·Sonnet 실측 비교
 - [ ] PostgreSQL + pgvector, 카카오톡 채널, 상담원 알림 (WBS 3.4)
 - [ ] Langfuse 추적·평가 대시보드 (WBS 3.6)
 - [ ] 온톨로지, 파인튜닝 비교 (WBS 3.8~3.9)

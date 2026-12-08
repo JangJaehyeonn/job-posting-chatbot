@@ -1,4 +1,4 @@
-"""정답 데이터를 SFT 학습 형식(chat messages JSONL)으로 바꾼다. 앞 80%는 학습, 나머지는 평가용으로 분리한다.
+"""정답 데이터를 SFT 학습 형식(chat messages JSONL)으로 바꾼다. 평가용 공고는 `hard`에서 고르게 뽑고 나머지는 학습에 쓴다.
 
 python eval/finetune/prepare_data.py --out-dir eval/finetune/out
 """
@@ -27,11 +27,13 @@ def to_example(row: dict[str, object]) -> dict[str, object]:
     }
 
 
-def split(rows: list[dict[str, object]], train_ratio: float = 0.8) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    """id 순으로 정렬해 앞쪽을 학습, 나머지를 평가용으로 나눈다 (결정적)."""
+def split(rows: list[dict[str, object]], held_n: int = 7) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """평가용은 `hard` 공고를 id 순으로 늘어놓고 일정 간격으로 `held_n`건 뽑는다. 나머지는 학습 (겹침 없음, 결정적)."""
     ordered = sorted(rows, key=lambda r: str(r["id"]))
-    cut = int(len(ordered) * train_ratio)
-    return ordered[:cut], ordered[cut:]
+    hard = [r for r in ordered if r.get("difficulty") == "hard"]
+    n = min(held_n, len(hard))
+    held_ids = {hard[int((i + 0.5) * len(hard) / n)]["id"] for i in range(n)} if n else set()
+    return [r for r in ordered if r["id"] not in held_ids], [r for r in ordered if r["id"] in held_ids]
 
 
 def main(argv: list[str]) -> int:

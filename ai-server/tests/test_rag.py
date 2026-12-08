@@ -135,3 +135,11 @@ def test_thinking_off_per_model() -> None:
 
     assert thinking_off("claude-haiku-5-5") == {"type": "disabled"}
     assert thinking_off("claude-sonnet-5-5") == {"type": "between_tools"}
+
+
+def test_unrelated_low_score_context_is_dropped() -> None:
+    r = BigramBM25Retriever(load_knowledge_nodes())
+    nodes = r.retrieve(QueryBundle("사기 허위 공고 위험 신호 확인 방법 체크카드 보내 달라는 재택 알바"))
+    sections = [n.node.metadata["section"] for n in nodes]
+    assert "AX 엔지니어" not in sections
+    assert sections[0] == "자주 나오는 위험 신호"

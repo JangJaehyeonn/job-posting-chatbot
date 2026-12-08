@@ -25,6 +25,9 @@ from app.chat import ChatBot  # noqa: E402
 from app.llm import Answerer, make_llm  # noqa: E402
 from app.saramin import SampleClient  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "eval"))
+from scoring import score_row, summarize  # noqa: E402
+
 # 질문 범주 → 기대 의도
 EXPECTED_INTENT = {
     "search": "search",
@@ -71,6 +74,7 @@ def main() -> int:
         elapsed = time.perf_counter() - start
         llm_called = bot.answerer.quota.used > calls_before
         expected = EXPECTED_INTENT[q["category"]]
+        score = score_row(q, resp.answer, [src.title for src in resp.sources], llm_called)
         rows.append(
             {
                 "id": q["id"],
@@ -81,6 +85,8 @@ def main() -> int:
                 "seconds": round(elapsed, 3),
                 "llm_called": llm_called,
                 "answer": resp.answer,
+                "sources": [src.title for src in resp.sources],
+                **score,
             }
         )
 
@@ -98,6 +104,9 @@ def main() -> int:
         "llm_failures": bot.answerer.failures,
         "median_llm_seconds": round(statistics.median([r["seconds"] for r in rows if r["llm_called"]] or [0]), 3),
         "by_category": {c: f"{sum(v)}/{len(v)}" for c, v in sorted(by_cat.items())},
+        **summarize(rows),
+        "problems": [f"{r['id']}: {', '.join(r['violations'] + ['누락 ' + m for m in r['missing']])}" for r in rows if r["violations"] or r["missing"]],
+        "retrieval_misses": [r["id"] for r in rows if r["retrieval_hit1"] is False],
         "misses": [f"{r['id']} {r['category']}: {r['intent']}" for r in rows if not r["ok"]],
     }
     out = ROOT / "eval" / "results" / f"{provider}.json"

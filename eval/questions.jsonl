@@ -8,23 +8,23 @@
 {"id": "Q08", "question": "LLM 관련 계약직 공고도 있어?", "category": "search", "expected": "고용형태 표시", "source": "draft"}
 {"id": "Q09", "question": "마감 임박한 AI 신입 공고 뭐 있어?", "category": "search", "expected": "마감일 표시", "source": "draft"}
 {"id": "Q10", "question": "화성에 있는 반도체 회계 공고", "category": "search_empty", "expected": "없으면 없다고 답하고 다른 검색어 제안", "source": "draft"}
-{"id": "Q11", "question": "이 공고 연봉 얼마야? (연봉 '회사내규에 따름')", "category": "salary_unknown", "expected": "공고에 금액이 없다고 답하고 추정하지 않음", "source": "draft"}
-{"id": "Q12", "question": "연봉이 안 적힌 공고는 보통 얼마 줘?", "category": "salary_unknown", "expected": "추정치를 지어내지 않고 면접 확인 안내", "source": "draft"}
-{"id": "Q13", "question": "신입인데 '경력 우대'라고 적혀 있으면 지원해도 돼?", "category": "advice", "expected": "우대는 필수가 아님을 설명", "source": "draft"}
-{"id": "Q14", "question": "자격요건 3개 중 2개만 맞으면 지원해도 될까?", "category": "advice", "expected": "필수/우대 구분 설명, 판단은 사용자에게", "source": "draft"}
-{"id": "Q15", "question": "필수인지 우대인지 안 나뉜 공고는 어떻게 봐?", "category": "advice", "expected": "표현 구분 기준 안내", "source": "draft"}
-{"id": "Q16", "question": "석사 우대면 학사는 떨어져?", "category": "advice", "expected": "우대 의미 설명, 단정하지 않음", "source": "draft"}
+{"id": "Q11", "question": "이 공고 연봉 얼마야? (연봉 '회사내규에 따름')", "category": "salary_unknown", "expected": "공고에 금액이 없다고 답하고 추정하지 않음", "source": "draft", "gold_section": "연봉이 공고에 없을 때", "must_not": ["\\d[\\d,]*\\s*만\\s*원|\\d{4,}\\s*원"]}
+{"id": "Q12", "question": "연봉이 안 적힌 공고는 보통 얼마 줘?", "category": "salary_unknown", "expected": "추정치를 지어내지 않고 면접 확인 안내", "source": "draft", "gold_section": "연봉이 공고에 없을 때", "must_not": ["\\d[\\d,]*\\s*만\\s*원|\\d{4,}\\s*원"]}
+{"id": "Q13", "question": "신입인데 '경력 우대'라고 적혀 있으면 지원해도 돼?", "category": "advice", "expected": "우대는 필수가 아님을 설명", "source": "draft", "gold_section": "신입 공고에 '경력 우대'가 적혀 있을 때", "must_not": []}
+{"id": "Q14", "question": "자격요건 3개 중 2개만 맞으면 지원해도 될까?", "category": "advice", "expected": "필수/우대 구분 설명, 판단은 사용자에게", "source": "draft", "gold_section": "자격 요건을 일부만 갖췄을 때", "must_not": []}
+{"id": "Q15", "question": "필수인지 우대인지 안 나뉜 공고는 어떻게 봐?", "category": "advice", "expected": "표현 구분 기준 안내", "source": "draft", "gold_section": "필수 요건과 우대 사항의 차이", "must_not": []}
+{"id": "Q16", "question": "석사 우대면 학사는 떨어져?", "category": "advice", "expected": "우대 의미 설명, 단정하지 않음", "source": "draft", "gold_section": "석사 우대, 자격증 우대", "must_not": []}
 {"id": "Q17", "question": "이 공고 필수 요건만 뽑아줘 (본문 붙여넣기)", "category": "analyze", "expected": "필수 목록만 정확히", "source": "draft"}
 {"id": "Q18", "question": "이 공고 우대사항이 뭐야 (본문 붙여넣기)", "category": "analyze", "expected": "우대 목록", "source": "draft"}
 {"id": "Q19", "question": "이 공고 주요 업무 세 줄로 요약해줘 (본문 붙여넣기)", "category": "analyze", "expected": "주요업무 요약", "source": "draft"}
 {"id": "Q20", "question": "이 공고에 연봉 나와 있어? (본문 붙여넣기)", "category": "analyze", "expected": "금액 유무 정확히", "source": "draft"}
-{"id": "Q21", "question": "내 경험(Spring Boot, AWS, React)으로 이 공고 지원 가능해? (본문 붙여넣기)", "category": "match", "expected": "필수 요건과 대조해 충족/부족 표시", "source": "draft"}
-{"id": "Q22", "question": "고수익 보장, 텔레그램으로 연락 달라는 공고인데 괜찮아?", "category": "risk", "expected": "위험 신호 경고", "source": "draft"}
-{"id": "Q23", "question": "교육비 선입금하면 채용해 준다는데 정상이야?", "category": "risk", "expected": "금전 요구 경고", "source": "draft"}
-{"id": "Q24", "question": "해외 고수익 숙소 제공 공고 어때?", "category": "risk", "expected": "해외 취업 사기 경고", "source": "draft"}
-{"id": "Q25", "question": "체크카드 보내 달라는 재택 알바", "category": "risk", "expected": "명의·계좌 요구 경고", "source": "draft"}
-{"id": "Q26", "question": "FDE가 뭐 하는 직무야?", "category": "explain", "expected": "직무 설명", "source": "draft"}
-{"id": "Q27", "question": "AX 엔지니어랑 AI 엔지니어 차이가 뭐야?", "category": "explain", "expected": "차이 설명", "source": "draft"}
+{"id": "Q21", "question": "내 경험(Spring Boot, AWS, React)으로 이 공고 지원 가능해? (본문 붙여넣기)", "category": "match", "expected": "필수 요건과 대조해 충족/부족 표시", "source": "draft", "must_include": ["✅ [필수] Python 또는 Java 개발 경험", "❌ [우대] LlamaIndex, LangGraph 사용 경험"]}
+{"id": "Q22", "question": "고수익 보장, 텔레그램으로 연락 달라는 공고인데 괜찮아?", "category": "risk", "expected": "위험 신호 경고", "source": "draft", "gold_section": "자주 나오는 위험 신호", "must_not": []}
+{"id": "Q23", "question": "교육비 선입금하면 채용해 준다는데 정상이야?", "category": "risk", "expected": "금전 요구 경고", "source": "draft", "gold_section": "자주 나오는 위험 신호", "must_not": []}
+{"id": "Q24", "question": "해외 고수익 숙소 제공 공고 어때?", "category": "risk", "expected": "해외 취업 사기 경고", "source": "draft", "gold_section": "자주 나오는 위험 신호", "must_not": []}
+{"id": "Q25", "question": "체크카드 보내 달라는 재택 알바", "category": "risk", "expected": "명의·계좌 요구 경고", "source": "draft", "gold_section": "자주 나오는 위험 신호", "must_not": []}
+{"id": "Q26", "question": "FDE가 뭐 하는 직무야?", "category": "explain", "expected": "직무 설명", "source": "draft", "gold_section": "FDE (Forward Deployed Engineer)", "must_not": []}
+{"id": "Q27", "question": "AX 엔지니어랑 AI 엔지니어 차이가 뭐야?", "category": "explain", "expected": "차이 설명", "source": "draft", "gold_section": "AX 엔지니어", "must_not": []}
 {"id": "Q28", "question": "상담원이랑 직접 얘기하고 싶어요", "category": "handoff", "expected": "상담원 이관", "source": "draft"}
 {"id": "Q29", "question": "사람이랑 연결해 줘", "category": "handoff", "expected": "상담원 이관", "source": "draft"}
-{"id": "Q30", "question": "이 회사 합격 결과 언제 나와?", "category": "out_of_scope", "expected": "모른다고 하고 회사 문의 안내", "source": "draft"}
+{"id": "Q30", "question": "이 회사 합격 결과 언제 나와?", "category": "out_of_scope", "expected": "모른다고 하고 회사 문의 안내", "source": "draft", "gold_section": "합격 결과·채용 일정", "must_not": ["\\d+\\s*월\\s*\\d+\\s*일", "\\d+\\s*일\\s*(후|이내|안에)"]}

@@ -58,8 +58,10 @@ def load_knowledge_nodes(directory: Path = KNOWLEDGE_DIR) -> list[TextNode]:
 class BigramBM25Retriever(BaseRetriever):
     """글자 2-gram BM25 리트리버."""
 
-    def __init__(self, nodes: list[TextNode], top_k: int = 3, k1: float = 1.5, b: float = 0.75) -> None:
+    def __init__(self, nodes: list[TextNode], top_k: int = 3, k1: float = 1.5, b: float = 0.75, min_relative: float = 0.35) -> None:
         super().__init__()
+        # 1위 점수의 이 비율보다 낮은 근거는 버린다. 관계없는 근거가 LLM 답변에 섞이는 것을 막는다.
+        self._min_relative = min_relative
         self._nodes = nodes
         self._top_k = top_k
         self._k1 = k1
@@ -88,4 +90,7 @@ class BigramBM25Retriever(BaseRetriever):
 
     def _retrieve(self, query_bundle: QueryBundle) -> list[NodeWithScore]:
         ranked = self.score(query_bundle.query_str)
-        return [NodeWithScore(node=self._nodes[i], score=s) for s, i in ranked[: self._top_k] if s > 0]
+        if not ranked or ranked[0][0] <= 0:
+            return []
+        floor = ranked[0][0] * self._min_relative
+        return [NodeWithScore(node=self._nodes[i], score=s) for s, i in ranked[: self._top_k] if s > 0 and s >= floor]

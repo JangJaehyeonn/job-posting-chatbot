@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 
 from app.llm import Answerer
+from app.matcher import extract_skills, format_rows, match
 from app.models import ChatResponse, Posting, RiskSignal, Source
 from app.posting_parser import looks_like_posting, parse_posting
 from app.rag import BigramBM25Retriever, load_knowledge_nodes
@@ -93,10 +94,16 @@ class ChatBot:
         lines.append("\n[필수 요건]\n" + ("\n".join(f"• {r}" for r in sec.required) or "• 공고에서 찾지 못했어요"))
         lines.append("\n[우대 사항] (없어도 지원 가능)\n" + ("\n".join(f"• {r}" for r in sec.preferred) or "• 없음"))
         lines.append("\n[연봉] " + ("공고에 금액이 있어요." if sec.salary_mentioned else "공고에 금액이 없어요. 면접 단계에서 확인이 필요해요."))
-        if _MATCH_CUE.search(text) and self.answerer.llm is not None and sec.required:
-            question = "지원자 경험과 필수·우대 요건을 항목별로 충족/부족으로 표시해 줘. 지원 결정은 내리지 마.\n" + text[:1500]
-            ctx = "필수 요건:\n" + "\n".join(sec.required) + "\n우대 사항:\n" + "\n".join(sec.preferred)
-            lines.append("\n[내 경험과 대조]\n" + self.answerer.answer(question, [NodeWithScore(node=TextNode(text=ctx), score=1.0)]))
+        skills = extract_skills(text)
+        if _MATCH_CUE.search(text) and skills and (sec.required or sec.preferred):
+            rows = match(sec.required, "필수", skills) + match(sec.preferred, "우대", skills)
+            table = format_rows(rows)
+            lines.append("\n[내 경험과 대조]\n" + table)
+            if self.answerer.llm is not None:
+                question = "아래 대조 결과를 지원자에게 3문장 이내로 설명해 줘. 판정은 바꾸지 말고, 지원 결정은 내리지 마."
+                note = self.answerer.answer(question, [NodeWithScore(node=TextNode(text=table), score=1.0)])
+                lines.append(note)
+            lines.append("※ 지원 여부는 직접 판단해 주세요. 🔍는 경험은 있지만 수준(설계·연차)을 공고 기준으로 확인해야 하는 항목이에요.")
         if risks:
             lines.append("\n⚠ 주의: " + ", ".join(f"{r.kind}('{r.evidence}')" for r in risks) + " 문구가 있어요. 지원 전에 회사 정보를 꼭 확인하세요.")
         return ChatResponse(answer="\n".join(lines), intent="analyze_posting", risks=risks)

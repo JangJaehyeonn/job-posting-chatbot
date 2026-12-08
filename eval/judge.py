@@ -45,8 +45,9 @@ def make_judge_llm() -> Completer | None:
     """채점용 Haiku. ANTHROPIC_API_KEY가 없으면 None (채점 생략)."""
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return None
-    from app.llm import thinking_off
     from llama_index.llms.anthropic import Anthropic
+
+    from app.llm import thinking_off
 
     model = os.environ.get("JUDGE_MODEL", "claude-haiku-5-5")
     return Anthropic(model=model, temperature=0.0, max_tokens=300, thinking_dict=thinking_off(model))
@@ -83,7 +84,8 @@ def judge_rows(llm: Completer, questions: dict[str, dict[str, Any]], rows: list[
     for row in rows:
         q = questions.get(row["id"], {})
         evidence = gold_evidence(q["gold_section"]) if q.get("gold_section") else None
-        if not row.get("llm_called") or evidence is None:
+        # llm_called 칸이 없는 예전 결과 파일은 정답 근거가 있는 문항을 모두 채점한다
+        if not row.get("llm_called", True) or evidence is None:
             row["judge"] = None
             continue
         result = judge_answer(llm, q["question"], evidence, row["answer"])

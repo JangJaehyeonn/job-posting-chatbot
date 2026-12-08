@@ -54,3 +54,16 @@ def test_unparseable_verdict_is_counted_not_hidden() -> None:
 def test_gold_evidence_lookup() -> None:
     assert "예외가 어렵다" in (gold_evidence("자격 요건을 일부만 갖췄을 때") or "")
     assert gold_evidence("없는 섹션") is None
+
+
+def test_old_results_without_llm_called_are_judged() -> None:
+    from judge import judge_rows
+
+    class Always:
+        def complete(self, prompt: str) -> object:
+            return type("R", (), {"text": "VERDICT: CONTRADICTION\n이유"})()
+
+    qs = {"Q14": {"question": "q", "gold_section": "자격 요건을 일부만 갖췄을 때"}}
+    rows = [{"id": "Q14", "answer": "자격증 없어도 대체 가능"}]
+    out = judge_rows(Always(), qs, rows)
+    assert out["contradictions"] == ["Q14"] and out["judged"] == 1

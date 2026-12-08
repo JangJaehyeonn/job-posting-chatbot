@@ -1,0 +1,16 @@
+services:
+  ai-server:
+    build: ./ai-server
+    environment:
+      SARAMIN_ACCESS_KEY: ${SARAMIN_ACCESS_KEY:-}
+    ports:
+      - "8000:8000"
+
+  backend:
+    build: ./backend
+    environment:
+      AI_SERVER_URL: http://ai-server:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - ai-server

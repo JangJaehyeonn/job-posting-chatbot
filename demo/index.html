@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>데모 채용정보 사이트 (가상)</title>
+  <style>
+    body { font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 16px 24px; }
+    main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+    .meta { color: #64748b; font-size: 14px; }
+    .note { font-size: 13px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <header><strong>데모 채용정보</strong> · 이 페이지는 위젯 임베드 시연용 가상 사이트입니다</header>
+  <main>
+    <p class="note">오른쪽 아래 💬 버튼이 챗봇 위젯입니다. 이 페이지에는 아래 스크립트 한 줄만 추가했습니다.</p>
+    <pre class="card">&lt;script src="../widget/embed.js" data-api="http://localhost:8080" defer&gt;&lt;/script&gt;</pre>
+    <div class="card"><strong>[샘플] AI Agent 엔지니어 신입</strong><div class="meta">샘플에이아이(가상) · 판교 · 신입</div></div>
+    <div class="card"><strong>[샘플] 백엔드 개발자 (Spring Boot)</strong><div class="meta">샘플커머스(가상) · 송파 · 신입</div></div>
+    <div class="card"><strong>[샘플] LLM 챗봇 개발자</strong><div class="meta">샘플씨엑스(가상) · 수원 · 계약직</div></div>
+  </main>
+  <script src="../widget/embed.js" data-api="http://localhost:8080" defer></script>
+</body>
+</html>

@@ -1,2 +1,58 @@
 # job-posting-chatbot
+
 취업준비생을 위한 AI 채용공고 상담 챗봇 (개인 비영리 프로젝트, 개발 중)
+
+어느 웹사이트에나 `<script>` 한 줄로 붙는 상담 위젯입니다. 공고를 찾아 주고, 붙여 넣은 공고의 필수·우대 요건을 나눠 주고, 사기 공고 신호를 경고하고, 봇이 못 답하면 상담원에게 넘깁니다.
+
+> 사람인 공식 서비스가 아닙니다. 공고 정보는 사람인 오픈 API에서 제공받습니다. Powered by [취업 사람인](http://www.saramin.co.kr)
+
+## 왜 만드나
+
+구직자 설문에서 가장 큰 불편은 연봉을 알 수 없는 것, 직무 설명이 모호한 것, 필수와 우대가 헷갈리는 것이었습니다. 이 챗봇은 공고 하나를 근거를 대며 정확히 읽어 주는 데 집중합니다. 공고에 없는 정보는 "없다"고 답하고 지어내지 않습니다.
+
+## 구조
+
+```
+widget/embed.js  →  backend (Spring Boot, :8080)  →  ai-server (FastAPI, :8000)  →  사람인 API
+ 임베드 위젯          /api/chat · handoff · feedback     의도 분류·공고 분석·검색       (캐시·일일 한도)
+```
+
+| 폴더 | 내용 |
+| --- | --- |
+| `ai-server/` | 공고 검색(사람인 API, 키 없으면 샘플), 본문 필수·우대 분리, 사기 신호 탐지, 상담원 이관 판단 |
+| `backend/` | 위젯용 API, AI 서버 장애 시 대체 응답, 상담원 이관 접수, 피드백 |
+| `widget/` | 어느 사이트에나 붙는 채팅 위젯 (의존성 없음) |
+| `demo/` | 위젯을 붙인 가상 채용 사이트 |
+| `eval/` | 평가 질문 세트 (초안 30문항) |
+| `docs/adr/` | 결정 기록 |
+
+## 실행
+
+```bash
+# AI 서버 (키가 없으면 샘플 데이터로 동작)
+cd ai-server && pip install -e ".[dev]" && uvicorn app.main:app --reload
+
+# 백엔드
+cd backend && mvn spring-boot:run
+
+# 데모: demo/index.html 을 브라우저로 열기
+```
+
+또는 `docker compose up --build`.
+
+| 환경 변수 | 설명 |
+| --- | --- |
+| `SARAMIN_ACCESS_KEY` | 사람인 API 키. 없으면 샘플 모드 |
+| `CACHE_TTL_SECONDS` | 검색 결과 캐시 시간 (기본 21600) |
+| `SARAMIN_DAILY_LIMIT` | 하루 호출 상한 (기본 450, API 한도 500) |
+| `AI_SERVER_URL` | 백엔드가 부를 AI 서버 주소 |
+| `WIDGET_ALLOWED_ORIGINS` | 위젯을 붙일 사이트 (CORS) |
+
+## 로드맵
+
+- [x] MVP 뼈대: 검색·본문 분석·사기 신호·상담원 이관·피드백·임베드 위젯
+- [ ] 사람인 API 키 연결
+- [ ] LlamaIndex 근거 검색과 LLM 답변 (WBS 3.3)
+- [ ] PostgreSQL + pgvector, 카카오톡 채널, 상담원 알림 (WBS 3.4)
+- [ ] Langfuse 추적·평가 대시보드 (WBS 3.6)
+- [ ] 온톨로지, 파인튜닝 비교 (WBS 3.8~3.9)

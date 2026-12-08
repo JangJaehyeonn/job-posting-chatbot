@@ -12,6 +12,10 @@ on:
         options:
           - claude-haiku-5-5
           - claude-sonnet-5-5
+      rejudge:
+        description: "저장된 결과 파일만 LLM 채점 (예: eval/results/ollama-qwen3.5-4b.json). 비우면 평가 실행"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -26,7 +30,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e "./ai-server[dev]"
+      - name: Re-judge saved results
+        if: inputs.rejudge != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REJUDGE_FILE: ${{ inputs.rejudge }}
+        run: python eval/judge.py "$REJUDGE_FILE"
       - name: Run eval
+        if: inputs.rejudge == ''
         env:
           LLM_PROVIDER: anthropic
           ANTHROPIC_MODEL: ${{ inputs.model }}
@@ -39,16 +50,18 @@ jobs:
           mv eval/results/anthropic.json "eval/results/${{ inputs.model }}.json"
           echo "EVAL_STATUS=$status" >> "$GITHUB_ENV"
       - name: Print results
+        if: inputs.rejudge == ''
         run: |
           echo "::group::results-json"
           cat "eval/results/${{ inputs.model }}.json"
           echo "::endgroup::"
       - name: Fail on LLM errors
-        if: env.EVAL_STATUS != '0'
+        if: inputs.rejudge == '' && env.EVAL_STATUS != '0'
         run: |
           echo "::error::LLM 호출 실패가 있어 평가 결과를 믿을 수 없습니다 (로그 확인)"
           exit 1
       - uses: actions/upload-artifact@v4
+        if: inputs.rejudge == ''
         with:
           name: eval-${{ inputs.model }}
           path: eval/results/${{ inputs.model }}.json

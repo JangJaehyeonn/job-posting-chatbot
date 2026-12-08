@@ -1,0 +1,28 @@
+# 요건 추출 LoRA 학습 실행 방법
+
+GitHub Actions에는 GPU가 없어 CI에서는 학습하지 않는다. 아래는 Colab 무료 GPU(T4)에서 재현하는 순서다.
+
+1. Colab 런타임을 **T4 GPU**로 바꾸고 저장소를 받는다.
+   ```
+   !git clone https://github.com/JangJaehyeonn/job-posting-chatbot && cd job-posting-chatbot
+   !pip install -q transformers peft trl datasets accelerate bitsandbytes
+   ```
+2. 학습/평가 데이터를 나눈다 (21건 중 앞 16건 학습, 5건 평가).
+   ```
+   !python eval/finetune/prepare_data.py
+   ```
+3. 학습하고 평가용 공고를 예측한다 (기본 모델 `Qwen/Qwen2.5-1.5B-Instruct`, 3 epoch).
+   ```
+   !python eval/finetune/train_lora.py
+   ```
+4. LoRA 점수를 계산한다.
+   ```
+   !python eval/extract_eval.py --predictions eval/finetune/out/predictions.json --heldout eval/finetune/out/heldout_ids.json --out eval/results/extract-lora.json
+   ```
+5. 같은 평가용 공고로 Haiku 점수를 계산한다 (API 키는 Colab Secrets/환경 변수로만 넣는다).
+   ```
+   !ANTHROPIC_API_KEY=... python eval/extract_eval.py --haiku --heldout eval/finetune/out/heldout_ids.json --out eval/results/extract-haiku.json
+   ```
+6. 두 요약의 F1을 `eval/REPORT.md`의 "요건 추출: LoRA vs 프롬프트" 표에 채운다.
+
+정답 데이터는 직접 쓴 가상 공고뿐이다. 평가용 공고는 학습에 쓰지 않는다.

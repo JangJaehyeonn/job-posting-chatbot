@@ -1,0 +1,14 @@
+server:
+  port: ${PORT:8080}
+
+ai-server:
+  base-url: ${AI_SERVER_URL:http://localhost:8000}
+
+widget:
+  allowed-origins: ${WIDGET_ALLOWED_ORIGINS:*}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

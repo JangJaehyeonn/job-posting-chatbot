@@ -1,0 +1,56 @@
+"""사용자가 붙여 넣은 공고 본문을 주요업무·필수·우대·근무조건으로 나눈다."""
+
+from __future__ import annotations
+
+import re
+
+from app.models import PostingSections
+
+_HEADINGS: list[tuple[str, re.Pattern[str]]] = [
+    ("preferred", re.compile(r"(우대\s*(사항|조건|요건)?|preferred|nice to have|플러스)", re.I)),
+    ("required", re.compile(r"(자격\s*(요건|조건)|필수\s*(요건|사항|조건)?|지원\s*자격|requirements?|qualifications?)", re.I)),
+    ("duties", re.compile(r"(주요\s*업무|담당\s*업무|업무\s*내용|하는\s*일|responsibilities|what you.?ll do)", re.I)),
+    ("conditions", re.compile(r"(근무\s*(조건|형태|지역|시간)|급여|연봉|처우|복리\s*후생|혜택|benefits?)", re.I)),
+]
+
+_SALARY = re.compile(r"(\d[\d,]*\s*(만\s*원|만원|원)|연봉\s*\d|월\s*\d+\s*만)")
+_BULLET = re.compile(r"^\s*([-•·*▪◦■□▶►※]|\d+[.)]|[①-⑳])\s*")
+
+
+def _heading_of(line: str) -> str | None:
+    stripped = _BULLET.sub("", line).strip().strip("[]【】<>:：#").strip()
+    if not stripped or len(stripped) > 25:
+        return None
+    for name, pattern in _HEADINGS:
+        if pattern.search(stripped):
+            return name
+    return None
+
+
+def parse_posting(text: str) -> PostingSections:
+    """공고 본문을 구간으로 나눈다. 제목 줄을 못 찾으면 빈 결과를 돌려준다."""
+    sections = PostingSections()
+    current: str | None = None
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        heading = _heading_of(line)
+        if heading:
+            current = heading
+            continue
+        if current is None:
+            continue
+        item = _BULLET.sub("", line).strip()
+        if item:
+            getattr(sections, current).append(item)
+    sections.salary_mentioned = bool(_SALARY.search(text))
+    return sections
+
+
+def looks_like_posting(text: str) -> bool:
+    """메시지가 공고 본문 붙여넣기인지 판단한다."""
+    if len(text) < 80:
+        return False
+    hits = sum(1 for line in text.splitlines() if _heading_of(line.strip()))
+    return hits >= 2

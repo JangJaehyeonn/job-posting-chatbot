@@ -1,11 +1,28 @@
 server:
   port: ${PORT:8080}
 
+spring:
+  datasource:
+    # 기본은 메모리 H2 (로컬·테스트). 운영은 DB_URL=jdbc:postgresql://... 로 바꾼다.
+    url: ${DB_URL:jdbc:h2:mem:jobchat;DB_CLOSE_DELAY=-1}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    open-in-view: false
+
 ai-server:
   base-url: ${AI_SERVER_URL:http://localhost:8000}
 
 widget:
   allowed-origins: ${WIDGET_ALLOWED_ORIGINS:*}
+
+handoff:
+  webhook-url: ${HANDOFF_WEBHOOK_URL:}
+
+admin:
+  token: ${ADMIN_TOKEN:}
 
 management:
   endpoints:

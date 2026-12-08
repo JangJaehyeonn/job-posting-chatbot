@@ -1,18 +1,24 @@
-"""질문 의도에 따라 공고 검색·본문 분석·상담원 이관을 고른다.
-
-LLM 답변 생성은 WBS 3.3에서 LlamaIndex로 붙인다. 지금은 근거를 그대로 보여주는 규칙 기반 답변이다.
-"""
+"""질문 의도에 따라 상담원 이관·공고 분석·사기 경고·공고 검색·지식 답변을 고른다."""
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 
-from app.models import ChatResponse, Posting, Source
+from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
+
+from app.llm import Answerer
+from app.models import ChatResponse, Posting, RiskSignal, Source
 from app.posting_parser import looks_like_posting, parse_posting
+from app.rag import BigramBM25Retriever, load_knowledge_nodes
 from app.risk import detect_risks
 from app.saramin import JobSource, QuotaExceeded
 
 _HANDOFF = re.compile(r"(사람|상담원|담당자).{0,6}(연결|이랑|하고|대화)|직접\s*물어")
+_SEARCH_NOUN = re.compile(r"(공고|채용|뽑는|뽑아|모집|자리|일자리|구인)")
+_LOCATION = re.compile(r"(판교|성남|분당|수원|강남|송파|서초|강동|서울|경기|화성)")
+_ADVICE_CUE = re.compile(r"(얼마|뭐야|무엇|차이|어떻게|해도\s*돼|될까|되나|의미|괜찮|정상|떨어|보통|왜|어때|뭐\s*하는|알\s*수)")
+_MATCH_CUE = re.compile(r"(내\s*(경험|이력|스펙)|지원\s*가능|맞[아는]|충족)")
 _STOP = {
     "공고",
     "채용",
@@ -26,12 +32,21 @@ _STOP = {
     "보여줘",
     "어디",
     "신입",
-    "?",
     "회사",
     "자리",
     "있을까",
     "있니",
+    "관련",
+    "뽑는",
+    "곳",
+    "있는",
+    "임박한",
+    "마감",
+    "에",
+    "도",
 }
+# 지식 답변을 할 만큼 근거가 맞는지 가르는 BM25 점수 하한 (eval로 조정)
+MIN_KNOWLEDGE_SCORE = 3.0
 
 
 def extract_keywords(message: str) -> str:
@@ -46,24 +61,30 @@ def extract_keywords(message: str) -> str:
 
 
 def _format_posting(p: Posting) -> str:
-    parts = [f"• {p.company} — {p.title}"]
-    meta = [x for x in [p.location, p.experience, p.salary or "연봉 공고에 없음", p.expires_at and f"마감 {p.expires_at}"] if x]
-    parts.append("  " + " · ".join(meta))
-    return "\n".join(parts)
+    meta = [x for x in [p.location, p.experience, p.job_type, p.salary or "연봉 공고에 없음", p.expires_at and f"마감 {p.expires_at}"] if x]
+    return f"• {p.company} — {p.title}\n  " + " · ".join(meta)
 
 
-def handle(message: str, source: JobSource) -> ChatResponse:
-    """메시지 하나에 답한다."""
-    text = message.strip()
+@dataclass
+class ChatBot:
+    source: JobSource
+    answerer: Answerer = field(default_factory=Answerer)
+    retriever: BigramBM25Retriever = field(default_factory=lambda: BigramBM25Retriever(load_knowledge_nodes()))
 
-    if _HANDOFF.search(text):
-        return ChatResponse(
-            answer="상담원에게 대화를 넘길게요. 답변이 준비되면 이 창으로 알려드립니다.",
-            intent="handoff",
-            handoff_suggested=True,
-        )
+    def handle(self, message: str) -> ChatResponse:
+        text = message.strip()
+        if _HANDOFF.search(text):
+            return ChatResponse(answer="상담원에게 대화를 넘길게요. 답변이 준비되면 이 창으로 알려드립니다.", intent="handoff", handoff_suggested=True)
+        if looks_like_posting(text):
+            return self._analyze(text)
+        risks = detect_risks(text)
+        if risks:
+            return self._risk(text, risks)
+        if (_SEARCH_NOUN.search(text) or _LOCATION.search(text)) and not _ADVICE_CUE.search(text):
+            return self._search(text)
+        return self._knowledge(text)
 
-    if looks_like_posting(text):
+    def _analyze(self, text: str) -> ChatResponse:
         sec = parse_posting(text)
         risks = detect_risks(text)
         lines = ["붙여 주신 공고를 나눠 봤어요."]
@@ -72,25 +93,47 @@ def handle(message: str, source: JobSource) -> ChatResponse:
         lines.append("\n[필수 요건]\n" + ("\n".join(f"• {r}" for r in sec.required) or "• 공고에서 찾지 못했어요"))
         lines.append("\n[우대 사항] (없어도 지원 가능)\n" + ("\n".join(f"• {r}" for r in sec.preferred) or "• 없음"))
         lines.append("\n[연봉] " + ("공고에 금액이 있어요." if sec.salary_mentioned else "공고에 금액이 없어요. 면접 단계에서 확인이 필요해요."))
+        if _MATCH_CUE.search(text) and self.answerer.llm is not None and sec.required:
+            question = "지원자 경험과 필수·우대 요건을 항목별로 충족/부족으로 표시해 줘. 지원 결정은 내리지 마.\n" + text[:1500]
+            ctx = "필수 요건:\n" + "\n".join(sec.required) + "\n우대 사항:\n" + "\n".join(sec.preferred)
+            lines.append("\n[내 경험과 대조]\n" + self.answerer.answer(question, [NodeWithScore(node=TextNode(text=ctx), score=1.0)]))
         if risks:
             lines.append("\n⚠ 주의: " + ", ".join(f"{r.kind}('{r.evidence}')" for r in risks) + " 문구가 있어요. 지원 전에 회사 정보를 꼭 확인하세요.")
         return ChatResponse(answer="\n".join(lines), intent="analyze_posting", risks=risks)
 
-    keywords = extract_keywords(text)
-    try:
-        postings = source.search(keywords, count=5)
-    except QuotaExceeded as exc:
-        return ChatResponse(answer=f"{exc} 내일 다시 시도해 주세요.", intent="search", handoff_suggested=True)
+    def _risk(self, text: str, risks: list[RiskSignal]) -> ChatResponse:
+        warn = "⚠ 사기 공고에서 자주 보이는 신호가 있어요: " + ", ".join(f"{r.kind}('{r.evidence}')" for r in risks) + "."
+        nodes = self.retriever.retrieve(QueryBundle("사기 허위 공고 위험 신호 확인 방법 " + text))
+        body = self.answerer.answer(text, nodes) if nodes else ""
+        return ChatResponse(answer=f"{warn}\n\n{body}".strip(), intent="risk_check", risks=risks, sources=_sources(nodes))
 
-    if not postings:
-        return ChatResponse(
-            answer=f"'{keywords or text}'에 맞는 공고를 찾지 못했어요. 직무나 지역을 바꿔서 물어봐 주세요.",
-            intent="search",
-        )
-    sample_note = "\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)." if any(p.sample for p in postings) else ""
-    answer = f"'{keywords}' 관련 공고 {len(postings)}건이에요.\n\n" + "\n".join(_format_posting(p) for p in postings) + sample_note
-    return ChatResponse(
-        answer=answer,
-        intent="search",
-        sources=[Source(title=f"{p.company} {p.title}", url=p.url) for p in postings],
-    )
+    def _search(self, text: str) -> ChatResponse:
+        keywords = extract_keywords(text)
+        try:
+            postings = self.source.search(keywords, count=5)
+        except QuotaExceeded as exc:
+            return ChatResponse(answer=f"{exc} 내일 다시 시도해 주세요.", intent="search", handoff_suggested=True)
+        if not postings:
+            return ChatResponse(answer=f"'{keywords or text}'에 맞는 공고를 찾지 못했어요. 직무나 지역을 바꿔서 물어봐 주세요.", intent="search")
+        note = "\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)." if any(p.sample for p in postings) else ""
+        answer = f"'{keywords}' 관련 공고 {len(postings)}건이에요.\n\n" + "\n".join(_format_posting(p) for p in postings) + note
+        return ChatResponse(answer=answer, intent="search", sources=[Source(title=f"{p.company} {p.title}", url=p.url) for p in postings])
+
+    def _knowledge(self, text: str) -> ChatResponse:
+        nodes = self.retriever.retrieve(QueryBundle(text))
+        if not nodes or (nodes[0].score or 0) < MIN_KNOWLEDGE_SCORE:
+            return ChatResponse(
+                answer="제가 가진 자료로는 정확히 답하기 어려워요. 공고 본문을 붙여 주시거나 '상담원 연결'을 눌러 주세요.",
+                intent="fallback",
+                handoff_suggested=True,
+            )
+        return ChatResponse(answer=self.answerer.answer(text, nodes), intent="knowledge", sources=_sources(nodes))
+
+
+def _sources(nodes: list[NodeWithScore]) -> list[Source]:
+    return [Source(title=f"{n.node.metadata.get('doc', '')} · {n.node.metadata.get('section', '')}", url="") for n in nodes]
+
+
+def handle(message: str, source: JobSource) -> ChatResponse:
+    """하위 호환용: LLM 없이 한 번 답한다."""
+    return ChatBot(source=source).handle(message)

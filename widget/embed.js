@@ -31,7 +31,7 @@
     ".jc-msg{margin:6px 0;padding:8px 10px;border-radius:10px;white-space:pre-wrap;max-width:88%}" +
     ".jc-user{background:#2563eb;color:#fff;margin-left:auto}" +
     ".jc-bot{background:#fff;border:1px solid #e2e8f0}" +
-    ".jc-src a{display:block;font-size:12px;color:#2563eb;margin-top:4px}" +
+    ".jc-src a,.jc-src span{display:block;font-size:12px;color:#2563eb;margin-top:4px}.jc-src span{color:#64748b}" +
     ".jc-actions{display:flex;gap:6px;margin-top:6px}" +
     ".jc-actions button{font-size:12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer}" +
     ".jc-form{display:flex;border-top:1px solid #e2e8f0}" +
@@ -114,11 +114,15 @@
         if (res.sources && res.sources.length) {
           var src = el("div", "jc-src");
           res.sources.forEach(function (s) {
-            var a = el("a", "", "🔗 " + s.title);
-            a.href = s.url;
-            a.target = "_blank";
-            a.rel = "noopener";
-            src.appendChild(a);
+            if (s.url) {
+              var a = el("a", "", "🔗 " + s.title);
+              a.href = s.url;
+              a.target = "_blank";
+              a.rel = "noopener";
+              src.appendChild(a);
+            } else {
+              src.appendChild(el("span", "", "📄 " + s.title));
+            }
           });
           node.appendChild(src);
         }

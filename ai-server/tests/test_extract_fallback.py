@@ -89,3 +89,27 @@ def test_sentence_style_posting_is_recognized() -> None:
     assert heading_count(SENTENCES) == 0
     assert looks_like_posting(SENTENCES)
     assert not looks_like_posting("판교 AI 신입 공고 있어? " * 10)
+
+
+def test_long_question_is_not_a_posting() -> None:
+    from app.chat import ChatBot
+    from app.posting_parser import looks_like_posting
+    from app.saramin import SampleClient
+
+    q = (
+        "신입인데 경력 우대라고 적혀 있는 채용 공고에 지원해도 될까요? 자격요건은 거의 맞는데 우대사항이 하나도 없어서 "
+        "정말 고민이에요. 담당 업무는 백엔드 개발이고 근무지는 판교예요. 어떻게 해야 할까요?"
+    )
+    assert not looks_like_posting(q)
+    assert ChatBot(source=SampleClient()).handle(q).intent == "knowledge"
+
+
+def test_all_extraction_dataset_postings_are_recognized() -> None:
+    import json
+    from pathlib import Path
+
+    from app.posting_parser import looks_like_posting
+
+    path = Path(__file__).resolve().parents[2] / "eval" / "extraction_data.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert [r["id"] for r in rows if not looks_like_posting(r["posting"])] == []

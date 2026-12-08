@@ -56,6 +56,12 @@ def heading_count(text: str) -> int:
 # 제목 없는 문장형 공고용 단서어 (서로 다른 단서가 3개 이상이고 충분히 길 때만 공고로 본다)
 _CUES = ("채용", "모집", "지원", "자격", "우대", "담당", "업무", "경력", "신입", "근무", "개발자", "엔지니어", "마감", "전형")
 _LONG_TEXT = 100
+# "[회사명] 직무명" 같은 첫 줄 (글머리 목록이 여러 개 따라오면 공고로 본다)
+_COMPANY_LINE = re.compile(r"^\s*[\[【].{1,30}[\]】]\s*\S")
+_RECRUIT_VERB = re.compile(r"(찾습니다|모십니다|모집합니다|채용합니다|함께할 분)")
+# "[회사명] OO 채용" 같은 공고 제목 줄
+_TITLE_LINE = re.compile(r"^\s*[\[【(].{1,30}[\]】)].*(채용|모집|구인|hiring|recruit)", re.I)
+_QUESTION = re.compile(r"[?？]|(될까|할까|인가요|나요|까요|어떻게|궁금)")
 _MIN_CUES = 3
 
 
@@ -65,4 +71,13 @@ def looks_like_posting(text: str) -> bool:
         return False
     if heading_count(text) >= 2:
         return True
-    return len(text) >= _LONG_TEXT and sum(1 for c in _CUES if c in text) >= _MIN_CUES
+    # 제목 없는 문장형 공고: 길고 단서어가 많아도 사용자의 질문이면 공고로 보지 않는다
+    if _QUESTION.search(text):
+        return False
+    if len(text) < _LONG_TEXT:
+        return False
+    first = text.strip().splitlines()[0]
+    bullets = sum(1 for ln in text.splitlines() if _BULLET.match(ln) and _BULLET.sub("", ln).strip())
+    if _TITLE_LINE.search(first) or (_COMPANY_LINE.search(first) and (bullets >= 3 or _RECRUIT_VERB.search(text))):
+        return True
+    return sum(1 for c in _CUES if c in text) >= _MIN_CUES

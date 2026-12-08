@@ -89,6 +89,33 @@ class Answerer:
         latency_ms = (time.perf_counter() - started) * 1000
         self.tracer.record(LLMCall(question, contexts, prompt, PROMPT_VERSION, model, response, tokens_in, tokens_out, latency_ms, ok, reason))
 
+    def complete_guarded(self, purpose: str, prompt: str) -> str | None:
+        """LLM을 한 번 부른다 (하루 상한·추적·실패 집계 공유). 못 부르거나 실패하면 None이고 failures에 센다."""
+        if self.llm is None:
+            return None
+        started = time.perf_counter()
+        try:
+            self.quota.take()
+        except QuotaExceeded:
+            self.failures += 1
+            log.warning("LLM daily limit reached; skipping %s", purpose)
+            self._trace(purpose, [], prompt, "", started, False, "quota")
+            return None
+        try:
+            resp = self.llm.complete(prompt)
+            text = resp.text.strip()
+            if text:
+                self._trace(purpose, [], prompt, text, started, True, "", resp.raw)
+                return text
+            self.failures += 1
+            log.warning("LLM returned empty text for %s", purpose)
+            self._trace(purpose, [], prompt, "", started, False, "empty", resp.raw)
+        except Exception as exc:  # noqa: BLE001 - LLM 장애는 서비스를 멈추지 않는다
+            self.failures += 1
+            log.warning("LLM call failed for %s: %s", purpose, exc)
+            self._trace(purpose, [], prompt, "", started, False, "error")
+        return None
+
     def answer(self, question: str, nodes: list[NodeWithScore]) -> str:
         contexts = [n.node.get_content() for n in nodes]
         if self.llm is not None:

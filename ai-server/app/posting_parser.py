@@ -48,9 +48,21 @@ def parse_posting(text: str) -> PostingSections:
     return sections
 
 
+def heading_count(text: str) -> int:
+    """본문에서 규칙 파서가 알아보는 제목 줄 수."""
+    return sum(1 for line in text.splitlines() if _heading_of(line.strip()))
+
+
+# 제목 없는 문장형 공고용 단서어 (서로 다른 단서가 3개 이상이고 충분히 길 때만 공고로 본다)
+_CUES = ("채용", "모집", "지원", "자격", "우대", "담당", "업무", "경력", "신입", "근무", "개발자", "엔지니어", "마감", "전형")
+_LONG_TEXT = 100
+_MIN_CUES = 3
+
+
 def looks_like_posting(text: str) -> bool:
-    """메시지가 공고 본문 붙여넣기인지 판단한다."""
+    """메시지가 공고 본문 붙여넣기인지 판단한다. 제목 줄 2개 이상, 또는 긴 글에 공고 단서어 3종 이상."""
     if len(text) < 80:
         return False
-    hits = sum(1 for line in text.splitlines() if _heading_of(line.strip()))
-    return hits >= 2
+    if heading_count(text) >= 2:
+        return True
+    return len(text) >= _LONG_TEXT and sum(1 for c in _CUES if c in text) >= _MIN_CUES

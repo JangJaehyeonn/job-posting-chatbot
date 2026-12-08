@@ -5,7 +5,7 @@
     LLM_PROVIDER=ollama python eval/run_eval.py   # 로컬 모델
     LLM_PROVIDER=anthropic python eval/run_eval.py
 
-결과는 eval/results/<공급자>.json 에 저장한다. 답변 품질 채점(근거 정확도)은 WBS 3.6에서 붙인다.
+결과는 eval/results/<공급자>.json 에 저장한다. ANTHROPIC_API_KEY가 있으면 LLM 채점(judge.py)으로 근거와 모순되는 답도 센다.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ from app.llm import Answerer, make_llm  # noqa: E402
 from app.saramin import SampleClient  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "eval"))
+from judge import judge_rows, make_judge_llm  # noqa: E402
 from scoring import score_row, summarize  # noqa: E402
 
 # 질문 범주 → 기대 의도
@@ -90,6 +91,11 @@ def main() -> int:
             }
         )
 
+    judge_llm = make_judge_llm()
+    judge_summary: dict[str, object] = {"contradiction_count": None}  # None = 채점 안 함 (키 없음)
+    if judge_llm is not None:
+        judge_summary = judge_rows(judge_llm, {q["id"]: q for q in questions}, rows)
+
     by_cat: dict[str, list[bool]] = defaultdict(list)
     for r in rows:
         by_cat[r["category"]].append(r["ok"])
@@ -105,6 +111,7 @@ def main() -> int:
         "median_llm_seconds": round(statistics.median([r["seconds"] for r in rows if r["llm_called"]] or [0]), 3),
         "by_category": {c: f"{sum(v)}/{len(v)}" for c, v in sorted(by_cat.items())},
         **summarize(rows),
+        **judge_summary,
         "problems": [f"{r['id']}: {', '.join(r['violations'] + ['누락 ' + m for m in r['missing']])}" for r in rows if r["violations"] or r["missing"]],
         "retrieval_misses": [r["id"] for r in rows if r["retrieval_hit1"] is False],
         "misses": [f"{r['id']} {r['category']}: {r['intent']}" for r in rows if not r["ok"]],
@@ -116,6 +123,9 @@ def main() -> int:
     if bot.answerer.failures:
         # 장애 전환이 조용히 결과를 덮지 않게, LLM 실패가 있으면 평가를 실패로 처리한다
         print(f"LLM 호출 실패 {bot.answerer.failures}건: 결과가 근거 문장 답변으로 대체되었습니다.", file=sys.stderr)
+        return 1
+    if judge_summary.get("judge_failures"):
+        print(f"LLM 채점 실패 {judge_summary['judge_failures']}건: contradiction_count가 낮게 나왔을 수 있습니다.", file=sys.stderr)
         return 1
     return 0
 

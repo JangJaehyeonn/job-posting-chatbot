@@ -43,6 +43,16 @@ public class AiClient {
                 body.path("attribution").asText());
     }
 
+    /** Calls the AI server's /health; throws when it is unreachable or not OK. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> health() {
+        Map<String, Object> body = restClient.get().uri("/health").retrieve().body(Map.class);
+        if (body == null || !"ok".equals(body.get("status"))) {
+            throw new IllegalStateException("AI server unhealthy: " + body);
+        }
+        return body;
+    }
+
     private static List<Map<String, String>> toList(JsonNode node) {
         List<Map<String, String>> out = new ArrayList<>();
         node.forEach(item -> {

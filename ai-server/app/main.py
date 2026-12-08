@@ -29,11 +29,12 @@ _bot = ChatBot(source=_source, answerer=Answerer(llm=make_llm()))
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+def health() -> dict[str, str | int]:
     return {
         "status": "ok",
         "mode": "sample" if isinstance(_source, SampleClient) else "saramin",
         "llm": _bot.answerer.mode,
+        "llm_failures": _bot.answerer.failures,
     }
 
 

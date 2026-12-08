@@ -21,6 +21,11 @@ widget:
 handoff:
   webhook-url: ${HANDOFF_WEBHOOK_URL:}
 
+alert:
+  # 장애 알림용 디스코드 웹훅. 없으면 상담 요청 웹훅을 쓰고, 둘 다 없으면 로그만 남긴다.
+  webhook-url: ${ALERT_WEBHOOK_URL:${HANDOFF_WEBHOOK_URL:}}
+  check-interval-ms: ${HEALTH_CHECK_INTERVAL_MS:60000}
+
 admin:
   token: ${ADMIN_TOKEN:}
 

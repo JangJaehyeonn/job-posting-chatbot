@@ -51,6 +51,8 @@ cd backend && mvn spring-boot:run
 | `LLM_DAILY_LIMIT` | 하루 LLM 호출 상한 (기본 2000) |
 | `DB_URL` · `DB_USER` · `DB_PASSWORD` | 백엔드 DB (기본은 메모리 H2, compose는 PostgreSQL) |
 | `HANDOFF_WEBHOOK_URL` | 상담원 연결 요청을 보낼 디스코드 웹훅 (없으면 로그만) |
+| `ALERT_WEBHOOK_URL` | AI 서버·LLM·DB 장애/복구 알림 디스코드 웹훅 (없으면 `HANDOFF_WEBHOOK_URL`, 둘 다 없으면 로그만) |
+| `HEALTH_CHECK_INTERVAL_MS` | 헬스체크 주기 (기본 60000) |
 | `ADMIN_TOKEN` | 상담원 API(`/api/admin/**`) 토큰. 없으면 관리자 API 꺼짐 |
 | `AI_SERVER_URL` | 백엔드가 부를 AI 서버 주소 |
 | `WIDGET_ALLOWED_ORIGINS` | 위젯을 붙일 사이트 (CORS) |

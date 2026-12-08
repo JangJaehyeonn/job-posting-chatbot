@@ -143,6 +143,7 @@ def test_api_endpoints() -> None:
 
     c = TestClient(app)
     assert c.get("/health").json()["mode"] == "sample"
+    assert c.get("/health").json()["llm_failures"] == 0
     body = c.post("/chat", json={"message": "백엔드 Spring Boot 공고"}).json()
     assert body["intent"] == "search"
     assert "Powered by 취업 사람인" in body["attribution"]

@@ -1,0 +1,42 @@
+name: Eval
+
+# 수동 실행: Actions → Eval → Run workflow, 또는 gh workflow run eval.yml -f model=claude-haiku-5-5
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Claude 모델"
+        required: true
+        default: claude-haiku-5-5
+        type: choice
+        options:
+          - claude-haiku-5-5
+          - claude-sonnet-5-5
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "./ai-server[dev]"
+      - name: Run eval
+        env:
+          LLM_PROVIDER: anthropic
+          ANTHROPIC_MODEL: ${{ inputs.model }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # 평가 1회에 쓸 수 있는 최대 LLM 호출 수
+          LLM_DAILY_LIMIT: "60"
+        run: |
+          python eval/run_eval.py
+          mv eval/results/anthropic.json "eval/results/${{ inputs.model }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ inputs.model }}
+          path: eval/results/${{ inputs.model }}.json

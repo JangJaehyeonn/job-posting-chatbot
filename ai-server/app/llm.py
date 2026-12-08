@@ -71,6 +71,7 @@ class Answerer:
 
     llm: LLM | None = None
     quota: DailyQuota = field(default_factory=lambda: DailyQuota(int(os.environ.get("LLM_DAILY_LIMIT", "2000"))))
+    failures: int = 0
 
     @property
     def mode(self) -> str:
@@ -90,10 +91,13 @@ class Answerer:
                     log.warning("LLM answer hit max_tokens; answer may be cut")
                 if text:
                     return text
+                self.failures += 1
                 log.warning("LLM returned empty text; falling back")
             except QuotaExceeded:
+                self.failures += 1
                 log.warning("LLM daily limit reached; falling back to extractive answer")
             except Exception as exc:  # noqa: BLE001 - LLM 장애는 서비스를 멈추지 않는다
+                self.failures += 1
                 log.warning("LLM call failed: %s", exc)
         return extractive(contexts)
 

@@ -95,6 +95,7 @@ def main() -> int:
         "intent_accuracy": round(sum(r["ok"] for r in rows) / len(rows), 3),
         "median_seconds": round(statistics.median(r["seconds"] for r in rows), 3),
         "llm_calls": sum(r["llm_called"] for r in rows),
+        "llm_failures": bot.answerer.failures,
         "median_llm_seconds": round(statistics.median([r["seconds"] for r in rows if r["llm_called"]] or [0]), 3),
         "by_category": {c: f"{sum(v)}/{len(v)}" for c, v in sorted(by_cat.items())},
         "misses": [f"{r['id']} {r['category']}: {r['intent']}" for r in rows if not r["ok"]],
@@ -103,6 +104,10 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if bot.answerer.failures:
+        # 장애 전환이 조용히 결과를 덮지 않게, LLM 실패가 있으면 평가를 실패로 처리한다
+        print(f"LLM 호출 실패 {bot.answerer.failures}건: 결과가 근거 문장 답변으로 대체되었습니다.", file=sys.stderr)
+        return 1
     return 0
 
 

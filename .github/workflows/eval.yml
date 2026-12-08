@@ -34,13 +34,20 @@ jobs:
           # 평가 1회에 쓸 수 있는 최대 LLM 호출 수
           LLM_DAILY_LIMIT: "60"
         run: |
-          python eval/run_eval.py
+          status=0
+          python eval/run_eval.py || status=$?
           mv eval/results/anthropic.json "eval/results/${{ inputs.model }}.json"
+          echo "EVAL_STATUS=$status" >> "$GITHUB_ENV"
       - name: Print results
         run: |
           echo "::group::results-json"
           cat "eval/results/${{ inputs.model }}.json"
           echo "::endgroup::"
+      - name: Fail on LLM errors
+        if: env.EVAL_STATUS != '0'
+        run: |
+          echo "::error::LLM 호출 실패가 있어 평가 결과를 믿을 수 없습니다 (로그 확인)"
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: eval-${{ inputs.model }}

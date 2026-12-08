@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from dataclasses import dataclass, field
 
 from llama_index.core.llms import LLM
 from llama_index.core.schema import NodeWithScore
 
 from app.saramin import DailyQuota, QuotaExceeded
+from app.tracing import LLMCall, Tracer, extract_usage, prompt_version
 
 log = logging.getLogger(__name__)
 
@@ -25,6 +27,9 @@ SYSTEM_PROMPT = """너는 취업준비생을 돕는 채용공고 상담 챗봇�
 2. 답 끝에 사용한 근거 번호를 [1]처럼 붙인다.
 3. 지원 여부 같은 결정은 대신 내리지 말고, 판단에 필요한 기준만 정리한다.
 4. 한국어로, 5문장 이내로 짧게 답한다."""
+
+
+PROMPT_VERSION = prompt_version(SYSTEM_PROMPT)
 
 
 def build_prompt(question: str, contexts: list[str]) -> str:
@@ -72,17 +77,32 @@ class Answerer:
     llm: LLM | None = None
     quota: DailyQuota = field(default_factory=lambda: DailyQuota(int(os.environ.get("LLM_DAILY_LIMIT", "2000"))))
     failures: int = 0
+    tracer: Tracer = field(default_factory=Tracer)
 
     @property
     def mode(self) -> str:
         return "extractive" if self.llm is None else type(self.llm).__name__
 
+    def _trace(self, question: str, contexts: list[str], prompt: str, response: str, started: float, ok: bool, reason: str, raw: object = None) -> None:
+        tokens_in, tokens_out = extract_usage(raw)
+        model = str(getattr(self.llm, "model", "") or self.mode)
+        latency_ms = (time.perf_counter() - started) * 1000
+        self.tracer.record(LLMCall(question, contexts, prompt, PROMPT_VERSION, model, response, tokens_in, tokens_out, latency_ms, ok, reason))
+
     def answer(self, question: str, nodes: list[NodeWithScore]) -> str:
         contexts = [n.node.get_content() for n in nodes]
         if self.llm is not None:
+            prompt = build_prompt(question, contexts)
+            started = time.perf_counter()
             try:
                 self.quota.take()
-                resp = self.llm.complete(build_prompt(question, contexts))
+            except QuotaExceeded:
+                self.failures += 1
+                log.warning("LLM daily limit reached; falling back to extractive answer")
+                self._trace(question, contexts, prompt, "", started, False, "quota")
+                return extractive(contexts)
+            try:
+                resp = self.llm.complete(prompt)
                 stop = (
                     getattr(resp.raw, "stop_reason", None) if resp.raw is not None and not isinstance(resp.raw, dict) else (resp.raw or {}).get("stop_reason")
                 )
@@ -90,15 +110,15 @@ class Answerer:
                 if stop == "max_tokens":
                     log.warning("LLM answer hit max_tokens; answer may be cut")
                 if text:
+                    self._trace(question, contexts, prompt, text, started, True, "", resp.raw)
                     return text
                 self.failures += 1
                 log.warning("LLM returned empty text; falling back")
-            except QuotaExceeded:
-                self.failures += 1
-                log.warning("LLM daily limit reached; falling back to extractive answer")
+                self._trace(question, contexts, prompt, "", started, False, "empty", resp.raw)
             except Exception as exc:  # noqa: BLE001 - LLM 장애는 서비스를 멈추지 않는다
                 self.failures += 1
                 log.warning("LLM call failed: %s", exc)
+                self._trace(question, contexts, prompt, "", started, False, "error")
         return extractive(contexts)
 
 

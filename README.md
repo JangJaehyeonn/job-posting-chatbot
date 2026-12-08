@@ -49,6 +49,8 @@ cd backend && mvn spring-boot:run
 | `LLM_PROVIDER` | `none`(기본) · `ollama` · `anthropic` |
 | `OLLAMA_MODEL` | 기본 `qwen3.5:4b` |
 | `LLM_DAILY_LIMIT` | 하루 LLM 호출 상한 (기본 2000) |
+| `LANGFUSE_PUBLIC_KEY` · `LANGFUSE_SECRET_KEY` · `LANGFUSE_HOST` | Langfuse 추적. 키가 없으면 추적만 꺼지고 일별 집계(`GET /stats/daily`)는 계속 동작 |
+| `LLM_PRICE_IN_PER_M` · `LLM_PRICE_OUT_PER_M` | 비용 집계용 100만 토큰당 단가 USD (기본 0.10 · 0.50, Haiku 5.5 기준 ADR 0003) |
 | `DB_URL` · `DB_USER` · `DB_PASSWORD` | 백엔드 DB (기본은 메모리 H2, compose는 PostgreSQL) |
 | `HANDOFF_WEBHOOK_URL` | 상담원 연결 요청을 보낼 디스코드 웹훅 (없으면 로그만) |
 | `ADMIN_TOKEN` | 상담원 API(`/api/admin/**`) 토큰. 없으면 관리자 API 꺼짐 |

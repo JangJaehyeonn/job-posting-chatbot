@@ -7,9 +7,10 @@ from dataclasses import dataclass, field
 
 from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 
+from app.extractor import EXTRACT_PROMPT, merge, needs_llm, parse_json_output
 from app.llm import Answerer
 from app.matcher import extract_skills, format_rows, match
-from app.models import ChatResponse, Posting, RiskSignal, Source
+from app.models import ChatResponse, Posting, PostingSections, RiskSignal, Source
 from app.posting_parser import looks_like_posting, parse_posting
 from app.rag import BigramBM25Retriever, load_knowledge_nodes
 from app.risk import detect_risks
@@ -86,7 +87,7 @@ class ChatBot:
         return self._knowledge(text)
 
     def _analyze(self, text: str) -> ChatResponse:
-        sec = parse_posting(text)
+        sec = self._parse(text)
         risks = detect_risks(text)
         lines = ["붙여 주신 공고를 나눠 봤어요."]
         if sec.duties:
@@ -107,6 +108,20 @@ class ChatBot:
         if risks:
             lines.append("\n⚠ 주의: " + ", ".join(f"{r.kind}('{r.evidence}')" for r in risks) + " 문구가 있어요. 지원 전에 회사 정보를 꼭 확인하세요.")
         return ChatResponse(answer="\n".join(lines), intent="analyze_posting", risks=risks)
+
+    def _parse(self, text: str) -> PostingSections:
+        """규칙 파서로 나누고, 못 읽으면 LLM 추출로 넘긴다. LLM이 없거나 실패하면 규칙 결과를 쓴다."""
+        sec = parse_posting(text)
+        if not needs_llm(sec, text):
+            return sec
+        raw = self.answerer.complete_guarded("posting-extract", EXTRACT_PROMPT.format(posting=text))
+        if raw is None:
+            return sec
+        extracted = parse_json_output(raw)
+        if extracted is None or not (extracted["required"] or extracted["preferred"]):
+            self.answerer.failures += 1  # 응답은 받았지만 못 읽음: 조용히 넘기지 않는다
+            return sec
+        return merge(sec, extracted)
 
     def _risk(self, text: str, risks: list[RiskSignal]) -> ChatResponse:
         warn = "⚠ 사기 공고에서 자주 보이는 신호가 있어요: " + ", ".join(f"{r.kind}('{r.evidence}')" for r in risks) + "."

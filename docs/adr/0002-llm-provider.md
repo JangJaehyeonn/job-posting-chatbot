@@ -8,7 +8,7 @@
 | 단계 | 공급자 | 설정 |
 | --- | --- | --- |
 | CI·키 없는 환경 | 없음 (근거 문장 그대로 답변) | `LLM_PROVIDER=none` |
-| 개발·평가 | Ollama 로컬 모델 (기본 `qwen3:8b`, 대안 `gemma4:e4b`) | `LLM_PROVIDER=ollama` |
+| 개발·평가 | Ollama 로컬 모델 (기본 `qwen3.5:4b`, 대안 `gemma4:e4b`) | `LLM_PROVIDER=ollama` |
 | 실운영 | Claude Haiku 5.5 | `LLM_PROVIDER=anthropic`, `LLM_DAILY_LIMIT` |
 | 평가 기준선 | Claude Sonnet 5.5 | 평가 때만 |
 

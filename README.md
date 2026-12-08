@@ -47,7 +47,7 @@ cd backend && mvn spring-boot:run
 | `CACHE_TTL_SECONDS` | 검색 결과 캐시 시간 (기본 21600) |
 | `SARAMIN_DAILY_LIMIT` | 하루 호출 상한 (기본 450, API 한도 500) |
 | `LLM_PROVIDER` | `none`(기본) · `ollama` · `anthropic` |
-| `OLLAMA_MODEL` | 기본 `qwen3:8b` |
+| `OLLAMA_MODEL` | 기본 `qwen3.5:4b` |
 | `LLM_DAILY_LIMIT` | 하루 LLM 호출 상한 (기본 2000) |
 | `AI_SERVER_URL` | 백엔드가 부를 AI 서버 주소 |
 | `WIDGET_ALLOWED_ORIGINS` | 위젯을 붙일 사이트 (CORS) |

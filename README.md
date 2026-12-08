@@ -53,6 +53,8 @@ cd backend && mvn spring-boot:run
 | `LLM_PRICE_IN_PER_M` · `LLM_PRICE_OUT_PER_M` | 비용 집계용 100만 토큰당 단가 USD (기본 0.10 · 0.50, Haiku 5.5 기준 ADR 0003) |
 | `DB_URL` · `DB_USER` · `DB_PASSWORD` | 백엔드 DB (기본은 메모리 H2, compose는 PostgreSQL) |
 | `HANDOFF_WEBHOOK_URL` | 상담원 연결 요청을 보낼 디스코드 웹훅 (없으면 로그만) |
+| `ALERT_WEBHOOK_URL` | AI 서버·LLM·DB 장애/복구 알림 디스코드 웹훅 (없으면 `HANDOFF_WEBHOOK_URL`, 둘 다 없으면 로그만) |
+| `HEALTH_CHECK_INTERVAL_MS` | 헬스체크 주기 (기본 60000) |
 | `ADMIN_TOKEN` | 상담원 API(`/api/admin/**`) 토큰. 없으면 관리자 API 꺼짐 |
 | `AI_SERVER_URL` | 백엔드가 부를 AI 서버 주소 |
 | `WIDGET_ALLOWED_ORIGINS` | 위젯을 붙일 사이트 (CORS) |

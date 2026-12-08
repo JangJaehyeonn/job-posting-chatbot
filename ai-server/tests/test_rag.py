@@ -105,3 +105,26 @@ def test_salary_question_is_not_search() -> None:
 def test_build_prompt_numbers_contexts() -> None:
     p = build_prompt("질문", ["가", "나"])
     assert "[1] 가" in p and "[2] 나" in p
+
+
+class EmptyLLM(EchoLLM):
+    @llm_completion_callback()
+    def complete(self, prompt: str, formatted: bool = False, **kwargs: object) -> CompletionResponse:
+        return CompletionResponse(text="   ", raw={"stop_reason": "max_tokens"})
+
+
+def test_empty_llm_answer_falls_back() -> None:
+    bot = ChatBot(source=SampleClient(), answerer=Answerer(llm=EmptyLLM()))
+    resp = bot.handle("FDE가 뭐 하는 직무야?")
+    assert resp.answer.strip() and "고객" in resp.answer
+
+
+def test_anthropic_thinking_disabled(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from app.llm import make_llm
+
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    llm = make_llm()
+    assert llm is not None
+    assert llm.thinking_dict == {"type": "disabled"}  # type: ignore[attr-defined]
+    assert llm.max_tokens == 1500  # type: ignore[attr-defined]

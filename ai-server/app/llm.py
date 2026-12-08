@@ -52,7 +52,9 @@ def make_llm() -> LLM | None:
         return Anthropic(
             model=os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5"),
             temperature=0.1,
-            max_tokens=600,
+            max_tokens=int(os.environ.get("ANTHROPIC_MAX_TOKENS", "1500")),
+            # 생각 과정이 응답 토큰 한도를 먼저 써서 답이 잘리던 문제를 막는다
+            thinking_dict={"type": "disabled"},
         )
     return None
 
@@ -73,7 +75,16 @@ class Answerer:
         if self.llm is not None:
             try:
                 self.quota.take()
-                return self.llm.complete(build_prompt(question, contexts)).text.strip()
+                resp = self.llm.complete(build_prompt(question, contexts))
+                stop = (
+                    getattr(resp.raw, "stop_reason", None) if resp.raw is not None and not isinstance(resp.raw, dict) else (resp.raw or {}).get("stop_reason")
+                )
+                text = resp.text.strip()
+                if stop == "max_tokens":
+                    log.warning("LLM answer hit max_tokens; answer may be cut")
+                if text:
+                    return text
+                log.warning("LLM returned empty text; falling back")
             except QuotaExceeded:
                 log.warning("LLM daily limit reached; falling back to extractive answer")
             except Exception as exc:  # noqa: BLE001 - LLM 장애는 서비스를 멈추지 않는다

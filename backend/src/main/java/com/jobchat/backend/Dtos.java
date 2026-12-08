@@ -17,7 +17,7 @@ public final class Dtos {
             @Size(max = 100) String sessionId) {
     }
 
-    /** Mirrors the AI server response; unknown fields are kept as-is. */
+    /** Mirrors the AI server response. */
     public record ChatResponse(
             String answer,
             String intent,
@@ -30,7 +30,17 @@ public final class Dtos {
     public record HandoffRequest(@NotBlank @Size(max = 100) String sessionId, @Size(max = 20000) String lastMessage) {
     }
 
-    public record HandoffTicket(long id, String sessionId, String lastMessage, Instant createdAt, String status) {
+    public record HandoffView(
+            long id, String sessionId, String lastMessage, String status, String reply, Instant createdAt, Instant answeredAt) {
+
+        static HandoffView of(HandoffTicket t) {
+            return new HandoffView(
+                    t.getId(), t.getSessionId(), t.getLastMessage(), t.getStatus().name(), t.getReply(),
+                    t.getCreatedAt(), t.getAnsweredAt());
+        }
+    }
+
+    public record ReplyRequest(@NotBlank @Size(max = 5000) String reply) {
     }
 
     public record FeedbackRequest(

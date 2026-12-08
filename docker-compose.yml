@@ -9,11 +9,29 @@ services:
     ports:
       - "8000:8000"
 
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: jobchat
+      POSTGRES_USER: jobchat
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-jobchat-local}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
   backend:
     build: ./backend
     environment:
       AI_SERVER_URL: http://ai-server:8000
+      DB_URL: jdbc:postgresql://db:5432/jobchat
+      DB_USER: jobchat
+      DB_PASSWORD: ${DB_PASSWORD:-jobchat-local}
+      HANDOFF_WEBHOOK_URL: ${HANDOFF_WEBHOOK_URL:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
     ports:
       - "8080:8080"
     depends_on:
       - ai-server
+      - db
+
+volumes:
+  db-data:

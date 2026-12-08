@@ -49,8 +49,23 @@ cd backend && mvn spring-boot:run
 | `LLM_PROVIDER` | `none`(기본) · `ollama` · `anthropic` |
 | `OLLAMA_MODEL` | 기본 `qwen3.5:4b` |
 | `LLM_DAILY_LIMIT` | 하루 LLM 호출 상한 (기본 2000) |
+| `DB_URL` · `DB_USER` · `DB_PASSWORD` | 백엔드 DB (기본은 메모리 H2, compose는 PostgreSQL) |
+| `HANDOFF_WEBHOOK_URL` | 상담원 연결 요청을 보낼 디스코드 웹훅 (없으면 로그만) |
+| `ADMIN_TOKEN` | 상담원 API(`/api/admin/**`) 토큰. 없으면 관리자 API 꺼짐 |
 | `AI_SERVER_URL` | 백엔드가 부를 AI 서버 주소 |
 | `WIDGET_ALLOWED_ORIGINS` | 위젯을 붙일 사이트 (CORS) |
+
+## 상담원 응대
+
+```bash
+# 열린 요청 보기
+curl -H "X-Admin-Token: $ADMIN_TOKEN" http://localhost:8080/api/admin/handoffs
+# 답장 (위젯이 15초마다 확인해 사용자 창에 띄운다)
+curl -X POST -H "X-Admin-Token: $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"reply":"확인해 보니 ..."}' http://localhost:8080/api/admin/handoffs/1/reply
+# 열린 요청 수, 오답 신고 수
+curl -H "X-Admin-Token: $ADMIN_TOKEN" http://localhost:8080/api/admin/stats
+```
 
 ## 로드맵
 
@@ -58,6 +73,7 @@ cd backend && mvn spring-boot:run
 - [ ] 사람인 API 키 연결
 - [x] LlamaIndex 근거 검색(글자 2-gram BM25)과 LLM 답변, 평가 실행기 (WBS 3.3)
 - [ ] Ollama·Haiku·Sonnet 실측 비교
-- [ ] PostgreSQL + pgvector, 카카오톡 채널, 상담원 알림 (WBS 3.4)
+- [x] 대화·이관·피드백 DB 저장, 상담원 디스코드 알림·답장, 위젯에서 답장 수신 (WBS 3.4)
+- [ ] 카카오톡 채널, pgvector 하이브리드 검색
 - [ ] Langfuse 추적·평가 대시보드 (WBS 3.6)
 - [ ] 온톨로지, 파인튜닝 비교 (WBS 3.8~3.9)

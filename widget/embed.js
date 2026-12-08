@@ -87,6 +87,7 @@
   bot("안녕하세요! 채용공고를 찾아 드리거나, 붙여 주신 공고의 필수·우대 요건을 정리해 드려요.");
 
   btn.addEventListener("click", function () {
+    btn.textContent = "💬";
     panel.classList.toggle("open");
     if (panel.classList.contains("open")) input.focus();
   });
@@ -136,10 +137,37 @@
   });
   handoffBtn.addEventListener("click", handoff);
 
+  var shownReplies = {};
+  var pollTimer = null;
+
+  function pollReplies() {
+    fetch(API + "/api/handoff/" + encodeURIComponent(sessionId))
+      .then(function (r) {
+        return r.ok ? r.json() : [];
+      })
+      .then(function (tickets) {
+        var pending = false;
+        tickets.forEach(function (t) {
+          if (t.status === "ANSWERED" && !shownReplies[t.id]) {
+            shownReplies[t.id] = true;
+            bot("💬 상담원 답변 (접수 " + t.id + ")\n" + t.reply);
+            if (!panel.classList.contains("open")) btn.textContent = "🔔";
+          }
+          if (t.status === "OPEN") pending = true;
+        });
+        if (!pending && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      })
+      .catch(function () {});
+  }
+
   function handoff() {
     post("/api/handoff", { sessionId: sessionId, lastMessage: lastUserMessage })
       .then(function (t) {
         bot("상담원에게 전달했어요 (접수 번호 " + t.id + "). 답변이 오면 이 창에서 알려 드릴게요.");
+        if (!pollTimer) pollTimer = setInterval(pollReplies, 15000);
       })
       .catch(function () {
         bot("상담원 연결에 실패했어요.");

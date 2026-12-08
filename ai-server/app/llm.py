@@ -49,14 +49,20 @@ def make_llm() -> LLM | None:
     if provider == "anthropic":
         from llama_index.llms.anthropic import Anthropic
 
+        model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
         return Anthropic(
-            model=os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5"),
+            model=model,
             temperature=0.1,
             max_tokens=int(os.environ.get("ANTHROPIC_MAX_TOKENS", "1500")),
             # 생각 과정이 응답 토큰 한도를 먼저 써서 답이 잘리던 문제를 막는다
-            thinking_dict={"type": "disabled"},
+            thinking_dict=thinking_off(model),
         )
     return None
+
+
+def thinking_off(model: str) -> dict[str, str]:
+    """모델별로 생각 과정을 끄는 설정. Sonnet 5.5는 'disabled'를 받지 않고 'between_tools'를 쓴다."""
+    return {"type": "disabled"} if "haiku" in model else {"type": "between_tools"}
 
 
 @dataclass

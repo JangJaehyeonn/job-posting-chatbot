@@ -128,3 +128,10 @@ def test_anthropic_thinking_disabled(monkeypatch) -> None:  # type: ignore[no-un
     assert llm is not None
     assert llm.thinking_dict == {"type": "disabled"}  # type: ignore[attr-defined]
     assert llm.max_tokens == 1500  # type: ignore[attr-defined]
+
+
+def test_thinking_off_per_model() -> None:
+    from app.llm import thinking_off
+
+    assert thinking_off("claude-haiku-5-5") == {"type": "disabled"}
+    assert thinking_off("claude-sonnet-5-5") == {"type": "between_tools"}

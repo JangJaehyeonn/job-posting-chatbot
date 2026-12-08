@@ -6,3 +6,4 @@ __pycache__/
 .ruff_cache/
 backend/target/
 .env
+eval/finetune/out/

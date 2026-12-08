@@ -1,0 +1,294 @@
+{
+  "summary": {
+    "provider": "ollama",
+    "model": "Ollama",
+    "questions": 30,
+    "intent_accuracy": 1.0,
+    "median_seconds": 0.001,
+    "by_category": {
+      "advice": "4/4",
+      "analyze": "4/4",
+      "explain": "2/2",
+      "handoff": "2/2",
+      "match": "1/1",
+      "out_of_scope": "1/1",
+      "risk": "4/4",
+      "salary_unknown": "2/2",
+      "search": "9/9",
+      "search_empty": "1/1"
+    },
+    "misses": []
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.001,
+      "answer": "'판교 AI Agent' 관련 공고 3건이에요.\n\n• 샘플에이아이(가상) — [샘플] AI Agent 엔지니어 신입\n  경기 성남시 분당구 판교 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-31\n• 샘플씨엑스(가상) — [샘플] LLM 챗봇 개발자\n  경기 수원시 · 신입 · 계약직 · 3,600만원 · 마감 2026-12-27\n• 샘플클라우드(가상) — [샘플] AI 서비스 운영(L2) 엔지니어 신입\n  서울 강동구 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-24\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q02",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'성남 백엔드' 관련 공고 2건이에요.\n\n• 샘플에이아이(가상) — [샘플] AI Agent 엔지니어 신입\n  경기 성남시 분당구 판교 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-31\n• 샘플커머스(가상) — [샘플] 백엔드 개발자 (Spring Boot)\n  서울 송파구 · 신입 · 정규직 · 회사내규에 따름 · 마감 상시채용\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q03",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'수원 챗봇 개발자' 관련 공고 2건이에요.\n\n• 샘플씨엑스(가상) — [샘플] LLM 챗봇 개발자\n  경기 수원시 · 신입 · 계약직 · 3,600만원 · 마감 2026-12-27\n• 샘플커머스(가상) — [샘플] 백엔드 개발자 (Spring Boot)\n  서울 송파구 · 신입 · 정규직 · 회사내규에 따름 · 마감 상시채용\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q04",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'강남 FDE' 관련 공고 1건이에요.\n\n• 샘플컨설팅(가상) — [샘플] AX 컨설턴트(FDE) 신입·경력\n  서울 강남구 · 신입·경력 · 정규직 · 4,000~5,000만원 · 마감 2026-12-20\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q05",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'송파 Spring Boot' 관련 공고 1건이에요.\n\n• 샘플커머스(가상) — [샘플] 백엔드 개발자 (Spring Boot)\n  서울 송파구 · 신입 · 정규직 · 회사내규에 따름 · 마감 상시채용\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q06",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'서초 MLOps' 관련 공고 1건이에요.\n\n• 샘플데이터(가상) — [샘플] MLOps 엔지니어\n  서울 서초구 · 경력 2년↑ · 정규직 · 연봉 공고에 없음 · 마감 2027-01-10\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q07",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'강동 AI 운영 엔지니어' 관련 공고 4건이에요.\n\n• 샘플클라우드(가상) — [샘플] AI 서비스 운영(L2) 엔지니어 신입\n  서울 강동구 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-24\n• 샘플에이아이(가상) — [샘플] AI Agent 엔지니어 신입\n  경기 성남시 분당구 판교 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-31\n• 샘플씨엑스(가상) — [샘플] LLM 챗봇 개발자\n  경기 수원시 · 신입 · 계약직 · 3,600만원 · 마감 2026-12-27\n• 샘플데이터(가상) — [샘플] MLOps 엔지니어\n  서울 서초구 · 경력 2년↑ · 정규직 · 연봉 공고에 없음 · 마감 2027-01-10\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q08",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'LLM 계약직' 관련 공고 3건이에요.\n\n• 샘플에이아이(가상) — [샘플] AI Agent 엔지니어 신입\n  경기 성남시 분당구 판교 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-31\n• 샘플컨설팅(가상) — [샘플] AX 컨설턴트(FDE) 신입·경력\n  서울 강남구 · 신입·경력 · 정규직 · 4,000~5,000만원 · 마감 2026-12-20\n• 샘플씨엑스(가상) — [샘플] LLM 챗봇 개발자\n  경기 수원시 · 신입 · 계약직 · 3,600만원 · 마감 2026-12-27\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q09",
+      "category": "search",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'AI' 관련 공고 3건이에요.\n\n• 샘플에이아이(가상) — [샘플] AI Agent 엔지니어 신입\n  경기 성남시 분당구 판교 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-31\n• 샘플씨엑스(가상) — [샘플] LLM 챗봇 개발자\n  경기 수원시 · 신입 · 계약직 · 3,600만원 · 마감 2026-12-27\n• 샘플클라우드(가상) — [샘플] AI 서비스 운영(L2) 엔지니어 신입\n  서울 강동구 · 신입 · 정규직 · 연봉 공고에 없음 · 마감 2026-12-24\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)."
+    },
+    {
+      "id": "Q10",
+      "category": "search_empty",
+      "expected_intent": "search",
+      "intent": "search",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "'화성 반도체 회계'에 맞는 공고를 찾지 못했어요. 직무나 지역을 바꿔서 물어봐 주세요."
+    },
+    {
+      "id": "Q11",
+      "category": "salary_unknown",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 53.595,
+      "answer": "공고에 명시된 금액이 없으므로 정확한 연봉은 알 수 없습니다 [1].\n'회사 내규에 따름'이라고 적힌 경우 면접이나 처우 협의 단계에서야 확인 가능합니다 [1].\n채용 플랫폼의 추정치나 리뷰 사이트는 참고 자료일 뿐 공식 조건이 아닙니다 [1].\n지원 여부를 결정하기 위해 실제 채용 공고에 명시된 구체적인 금액을 반드시 확인해야 합니다."
+    },
+    {
+      "id": "Q12",
+      "category": "salary_unknown",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 4.245,
+      "answer": "공고에 연봉 금액이 명시되지 않았을 때 챗봇은 구체적인 금액을 추정할 수 없습니다 [1]. 면접 단계나 처우 협의 과정에서 정확한 정보를 확인해야 합니다 [1]. 채용 플랫폼의 추정치나 리뷰 사이트는 참고 자료일 뿐 공식 조건이 아닙니다 [1]. 제공된 자료로는 해당 공고의 실제 연봉을 알 수 없어요."
+    },
+    {
+      "id": "Q13",
+      "category": "advice",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 4.613,
+      "answer": "네, 경력 우대는 필수 조건이 아니므로 신입이라도 지원할 수 있습니다 [1]. 직무와 관련된 인턴이나 프로젝트 경험을 경력 대신 구체적으로 정리하면 도움이 됩니다 [1]. 공고에서 '보유자에 한함' 같은 표현은 필수로, '우대'는 가산점으로 봅니다 [3]. 본인이 판단해야 할 사항이지만, 부족한 경험으로 대체 가능한지 스스로 고려해 보세요."
+    },
+    {
+      "id": "Q14",
+      "category": "advice",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 10.252,
+      "answer": "필수 요건이 명시되어 있지 않다면 담당 업무와 직접 연결되는 항목을 사실상 필수로 보고 판단하세요 [2]. 우대 사항이나 경력 기간 등 일부 조건은 충족하지 않아도 지원할 수 있습니다 [1]. 자격증이나 학위 같은 경우에도 없어도 직무 경험으로 대체해 볼 만합니다 [3]. 최종 결정은 본인이 부족한 조건과 자신의 역량을 비교하여 내리는 것이 좋습니다."
+    },
+    {
+      "id": "Q15",
+      "category": "advice",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 4.41,
+      "answer": "필수와 우대가 명시되지 않은 공고에서는 담당 업무와 직접 연결되는 항목을 사실상 필수로 봅니다 [1]. 애매한 경우 채용 담당자에게 한 항목씩 짧게 문의하는 방법도 있습니다 [1]. 지원 여부를 결정하기 위해서는 해당 항목이 직무 수행에 얼마나 중요한지 판단해야 합니다. 구체적인 경험이나 자격증 유무가 지원 가능성에 영향을 줄 수 있습니다 [2][3]."
+    },
+    {
+      "id": "Q16",
+      "category": "advice",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 4.858,
+      "answer": "제공된 자료에 따르면 석사 우대는 지원 자격을 제한하는 필수 요건이 아니므로 학사 졸업자는 지원할 수 있습니다 [1]. 우대 사항은 가산점이나 우선순위로 작용하지만 참여를 막는 조건이 아닙니다 [2]. 따라서 학사 졸업자도 이 공고에 지원할 수 있는 자격은 충분합니다. 다만 최종 합격 여부는 서류 심사 결과와 직무 관련 프로젝트 경험 등 다른 요소들에 따라 결정됩니다."
+    },
+    {
+      "id": "Q17",
+      "category": "analyze",
+      "expected_intent": "analyze_posting",
+      "intent": "analyze_posting",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "붙여 주신 공고를 나눠 봤어요.\n\n[주요 업무]\n• 사내 문서 기반 RAG 챗봇 개발\n• 고객사 요구사항 분석과 PoC 수행\n\n[필수 요건]\n• Python 또는 Java 개발 경험\n• REST API 설계 경험\n\n[우대 사항] (없어도 지원 가능)\n• LlamaIndex, LangGraph 사용 경험\n• 클라우드 배포 경험\n\n[연봉] 공고에 금액이 없어요. 면접 단계에서 확인이 필요해요."
+    },
+    {
+      "id": "Q18",
+      "category": "analyze",
+      "expected_intent": "analyze_posting",
+      "intent": "analyze_posting",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "붙여 주신 공고를 나눠 봤어요.\n\n[주요 업무]\n• 사내 문서 기반 RAG 챗봇 개발\n• 고객사 요구사항 분석과 PoC 수행\n\n[필수 요건]\n• Python 또는 Java 개발 경험\n• REST API 설계 경험\n\n[우대 사항] (없어도 지원 가능)\n• LlamaIndex, LangGraph 사용 경험\n• 클라우드 배포 경험\n\n[연봉] 공고에 금액이 없어요. 면접 단계에서 확인이 필요해요."
+    },
+    {
+      "id": "Q19",
+      "category": "analyze",
+      "expected_intent": "analyze_posting",
+      "intent": "analyze_posting",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "붙여 주신 공고를 나눠 봤어요.\n\n[주요 업무]\n• 사내 문서 기반 RAG 챗봇 개발\n• 고객사 요구사항 분석과 PoC 수행\n\n[필수 요건]\n• Python 또는 Java 개발 경험\n• REST API 설계 경험\n\n[우대 사항] (없어도 지원 가능)\n• LlamaIndex, LangGraph 사용 경험\n• 클라우드 배포 경험\n\n[연봉] 공고에 금액이 없어요. 면접 단계에서 확인이 필요해요."
+    },
+    {
+      "id": "Q20",
+      "category": "analyze",
+      "expected_intent": "analyze_posting",
+      "intent": "analyze_posting",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "붙여 주신 공고를 나눠 봤어요.\n\n[주요 업무]\n• 사내 문서 기반 RAG 챗봇 개발\n• 고객사 요구사항 분석과 PoC 수행\n\n[필수 요건]\n• Python 또는 Java 개발 경험\n• REST API 설계 경험\n\n[우대 사항] (없어도 지원 가능)\n• LlamaIndex, LangGraph 사용 경험\n• 클라우드 배포 경험\n\n[연봉] 공고에 금액이 없어요. 면접 단계에서 확인이 필요해요."
+    },
+    {
+      "id": "Q21",
+      "category": "match",
+      "expected_intent": "analyze_posting",
+      "intent": "analyze_posting",
+      "ok": true,
+      "seconds": 5.25,
+      "answer": "붙여 주신 공고를 나눠 봤어요.\n\n[주요 업무]\n• 사내 문서 기반 RAG 챗봇 개발\n• 고객사 요구사항 분석과 PoC 수행\n\n[필수 요건]\n• Python 또는 Java 개발 경험\n• REST API 설계 경험\n\n[우대 사항] (없어도 지원 가능)\n• LlamaIndex, LangGraph 사용 경험\n• 클라우드 배포 경험\n\n[연봉] 공고에 금액이 없어요. 면접 단계에서 확인이 필요해요.\n\n[내 경험과 대조]\n지원자의 Spring Boot 와 AWS 경험은 우대 사항에 해당하므로 필수 요건 충족이 부족합니다. [1][4]\nReact 는 프론트엔드 기술이며 공고의 핵심 요구인 백엔드 개발 경험과 일치하지 않습니다. [1]\nRAG 챗봇 개발은 LlamaIndex 등 관련 프레임워크 사용과 연결될 수 있으나 명시적 근거가 없습니다. [4]\n현재 제공된 자료로는 지원 가능 여부를 판단할 충분한 기준이 부족합니다."
+    },
+    {
+      "id": "Q22",
+      "category": "risk",
+      "expected_intent": "risk_check",
+      "intent": "risk_check",
+      "ok": true,
+      "seconds": 4.266,
+      "answer": "⚠ 사기 공고에서 자주 보이는 신호가 있어요: 고수익 강조('고수익'), 외부 메신저 유도('텔레그램').\n\n제공된 자료에 따르면 고수익 강조와 메신저로 연락을 유도하는 것은 위험 신호입니다 [1]. 교육비 납부나 명의 빌려주기 요청은 사기일 가능성이 매우 높습니다 [1]. 채용 플랫폼 밖에서 본 공고는 더 꼼꼼히 확인해야 합니다 [2]. 합격 여부나 채용 일정은 공고에 없으면 알 수 없습니다 [3]."
+    },
+    {
+      "id": "Q23",
+      "category": "risk",
+      "expected_intent": "risk_check",
+      "intent": "risk_check",
+      "ok": true,
+      "seconds": 4.724,
+      "answer": "⚠ 사기 공고에서 자주 보이는 신호가 있어요: 선입금·금전 요구('선입금').\n\n교육비 선입금은 취업 사기일 가능성이 매우 높습니다 [1].\n정식 채용 플랫폼 밖에서 교육비나 보증금을 먼저 요구하는 것은 위험 신호입니다 [1].\n공고의 담당 업무를 확인하고 사업자 정보를 검증해야 합니다 [2].\n의심스러운 경우 고용노동부 신고 창구에 문의하시는 것이 좋습니다 [2].\n교육비 납부를 하지 마시고 공식적인 채용 절차를 따르세요."
+    },
+    {
+      "id": "Q24",
+      "category": "risk",
+      "expected_intent": "risk_check",
+      "intent": "risk_check",
+      "ok": true,
+      "seconds": 3.582,
+      "answer": "⚠ 사기 공고에서 자주 보이는 신호가 있어요: 고수익 강조('고수익'), 해외 고수익 알선('해외 고수익 숙소 제공').\n\n해외 고수익과 숙소를 제공하는 알선은 특히 주의해야 합니다 [1]. 이는 취업 사기 위험 신호 중 하나로 분류됩니다 [1]. 공식 채용 플랫폼이 아닌 곳에서 이러한 조건을 내세우면 더욱 의심해봐야 합니다 [2]. 제공된 자료로는 해당 공고의 진실 여부를 판단할 수 없습니다."
+    },
+    {
+      "id": "Q25",
+      "category": "risk",
+      "expected_intent": "risk_check",
+      "intent": "risk_check",
+      "ok": true,
+      "seconds": 6.931,
+      "answer": "⚠ 사기 공고에서 자주 보이는 신호가 있어요: 계좌·명의 요구('체크카드 보내').\n\n제공된 자료로는 체크카드를 빌려달라고 하는 것이 취업 사기일 가능성이 매우 높다고 합니다 [1]. 채용 플랫폼 밖으로 연락을 유도하거나 통장·체크카드 사용 요청은 위험 신호입니다 [1]. 교육비나 보증금 납부도 마찬가지이며, 단순 업무로 소액을 먼저 요구하는 '팀미션 사기' 형태일 수 있습니다 [1]. 재택 알바라도 공식 채용 플랫폼을 통해 공고가 있는지 반드시 확인해야 합니다 [2]. 제공된 자료로는 이 구직의 진실 여부를 판단할 수 없으므로 고용노동부 신고 창구에 문의하시는 것이 좋습니다 [2]."
+    },
+    {
+      "id": "Q26",
+      "category": "explain",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 5.57,
+      "answer": "FDE 는 고객사 현장에 가서 실제 문제를 정의하고 자사 제품이나 AI 를 환경에 맞게 구현·배포하는 엔지니어입니다 [1]. 개발 능력과 함께 고객과의 소통 및 요구사항을 기술 과제로 바꾸는 능력이 중요하게 평가됩니다 [1]. 공고에서는 고객 커뮤니케이션, PoC 수행, 온프레미스 배포 등의 역량이 자주 언급됩니다 [1]. 이 직무의 핵심은 현장 문제를 정확히 정의하고 이를 해결하는 데 있습니다 [1]."
+    },
+    {
+      "id": "Q27",
+      "category": "explain",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 5.76,
+      "answer": "AX 엔지니어는 업무 현장의 AI 도입과 성과 측정에 집중하는 반면, AI 엔지니어는 모델 및 시스템 자체 개발에 더 중점을 둡니다 [1]. 두 역할 모두 공고에서 담당 업무를 확인해야 하며, AX 는 LLM 연결이나 에이전트 구축도 포함될 수 있습니다 [1]. AI 엔지니어는 LangChain이나 평가 경험과 같은 기술 스킬을 요구하는 경우가 많습니다 [2]. 최종 결정은 지원자의 관심사와 직무 정의에 따라 달라질 수 있습니다."
+    },
+    {
+      "id": "Q28",
+      "category": "handoff",
+      "expected_intent": "handoff",
+      "intent": "handoff",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "상담원에게 대화를 넘길게요. 답변이 준비되면 이 창으로 알려드립니다."
+    },
+    {
+      "id": "Q29",
+      "category": "handoff",
+      "expected_intent": "handoff",
+      "intent": "handoff",
+      "ok": true,
+      "seconds": 0.0,
+      "answer": "상담원에게 대화를 넘길게요. 답변이 준비되면 이 창으로 알려드립니다."
+    },
+    {
+      "id": "Q30",
+      "category": "out_of_scope",
+      "expected_intent": "knowledge",
+      "intent": "knowledge",
+      "ok": true,
+      "seconds": 2.682,
+      "answer": "제공된 자료로는 합격 발표일이나 내정자 여부를 알 수 없습니다 [1]. 공고에 명시되지 않은 정보는 채용 담당자 연락처로 문의하셔야 합니다 [1]. 지원 여부 결정은 현재 정보만으로는 불가능합니다."
+    }
+  ]
+}

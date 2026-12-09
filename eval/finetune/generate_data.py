@@ -15,6 +15,7 @@ import os
 import random
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -24,7 +25,24 @@ from extract_eval import FIELDS, load_data, normalize  # noqa: E402
 
 OUT_DIR = Path(__file__).resolve().parent / "generated"
 
-ROLES = ["백엔드 개발", "프론트엔드 개발", "데이터 분석", "데이터 엔지니어", "UI/UX 디자인", "영업", "마케팅", "인사", "회계·재무", "물류", "서비스·고객응대", "의료·보건", "교육", "제조·생산", "기획·PM", "건설·시설"]
+ROLES = [
+    "백엔드 개발",
+    "프론트엔드 개발",
+    "데이터 분석",
+    "데이터 엔지니어",
+    "UI/UX 디자인",
+    "영업",
+    "마케팅",
+    "인사",
+    "회계·재무",
+    "물류",
+    "서비스·고객응대",
+    "의료·보건",
+    "교육",
+    "제조·생산",
+    "기획·PM",
+    "건설·시설",
+]
 FORMATS = {
     "standard": "정형 제목: '주요업무/자격요건/우대사항' 제목 아래 항목 목록",
     "varied": "제각각 제목: '이런 일을 합니다/이런 분을 찾아요/이런 분이면 더 좋아요' 같은 비정형 제목",
@@ -116,8 +134,9 @@ def make_haiku() -> Completer | None:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return None
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ai-server"))
-    from app.llm import thinking_off
     from llama_index.llms.anthropic import Anthropic
+
+    from app.llm import thinking_off
 
     model = os.environ.get("GENERATE_MODEL", "claude-haiku-5-5")
     return Anthropic(model=model, temperature=1.0, max_tokens=8000, thinking_dict=thinking_off(model))
@@ -133,7 +152,20 @@ def usage_of(resp: Any) -> tuple[int, int]:
     return int(get("input_tokens", 0) or 0), int(get("output_tokens", 0) or 0)
 
 
-def generate(llm: Completer, target: int, max_calls: int, seed: int, per_call: int = 5, price_in: float = 1.0, price_out: float = 5.0) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _call(llm: Completer, cells: list[tuple[str, str, str]]) -> tuple[list[dict[str, Any]] | None, int, int]:
+    """호출 하나. 실패하면 (None, 0, 0)."""
+    try:
+        resp = llm.complete(build_prompt(cells))
+        a, b = usage_of(resp)
+        return parse_response(resp.text), a, b
+    except Exception as exc:  # noqa: BLE001
+        print(f"LLM 호출 실패: {exc}", file=sys.stderr)
+        return None, 0, 0
+
+
+def generate(
+    llm: Completer, target: int, max_calls: int, seed: int, per_call: int = 5, price_in: float = 0.10, price_out: float = 0.50, workers: int = 4
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """목표 건수가 찰 때까지, 또는 호출 상한까지 생성한다. (학습 행, 통계)."""
     bad_posts, bad_companies = eval_fingerprints()
     rows: list[dict[str, Any]] = []
@@ -142,20 +174,8 @@ def generate(llm: Completer, target: int, max_calls: int, seed: int, per_call: i
     roles, fmts = Counter(), Counter()
     calls = failed_calls = tok_in = tok_out = 0
     cells_all = pick_cells(max_calls * per_call, seed)
-    while len(rows) < target and calls < max_calls:
-        cells = cells_all[calls * per_call : (calls + 1) * per_call]
-        calls += 1
-        try:
-            resp = llm.complete(build_prompt(cells))
-            a, b = usage_of(resp)
-            tok_in, tok_out = tok_in + a, tok_out + b
-            items = parse_response(resp.text)
-        except Exception as exc:  # noqa: BLE001
-            print(f"LLM 호출 실패: {exc}", file=sys.stderr)
-            items = None
-        if items is None:
-            failed_calls += 1
-            continue
+
+    def _absorb(cells: list[tuple[str, str, str]], items: list[dict[str, Any]]) -> None:
         for i, item in enumerate(items[: len(cells)]):
             clean, reason = validate(item)
             if clean is None:
@@ -173,6 +193,22 @@ def generate(llm: Completer, target: int, max_calls: int, seed: int, per_call: i
                 rows.append({"posting": clean["posting"], "expected": clean["expected"], "role": role, "format": fmt, "years": years})
                 roles[role] += 1
                 fmts[fmt] += 1
+
+    while len(rows) < target and calls < max_calls:
+        # 여러 호출을 동시에 보낸 뒤, 호출 순서대로 결과를 반영한다 (응답이 같으면 결과도 같다)
+        n = min(workers, max_calls - calls)
+        batch = [cells_all[(calls + k) * per_call : (calls + k + 1) * per_call] for k in range(n)]
+        calls += n
+        with ThreadPoolExecutor(max_workers=n) as pool:
+            results = list(pool.map(lambda c: _call(llm, c), batch))
+        for cells, (items, a, b) in zip(batch, results, strict=True):
+            tok_in, tok_out = tok_in + a, tok_out + b
+            if items is None:
+                failed_calls += 1
+                continue
+            _absorb(cells, items)
+        if len(rows) >= target:
+            break
     for n, r in enumerate(rows, 1):
         r["id"] = f"G{n:04d}"
     stats = {
@@ -192,13 +228,14 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--per-call", type=int, default=5, help="호출 한 번에 만드는 공고 수")
     ap.add_argument("--price-in", type=float, default=0.10, help="입력 100만 토큰당 USD (Haiku 5.5, 추정용)")
     ap.add_argument("--price-out", type=float, default=0.50, help="출력 100만 토큰당 USD (Haiku 5.5, 추정용)")
+    ap.add_argument("--workers", type=int, default=4, help="동시에 보낼 호출 수")
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     args = ap.parse_args(argv)
     llm = make_haiku()
     if llm is None:
         print("ANTHROPIC_API_KEY가 없어 생성하지 않습니다.", file=sys.stderr)
         return 2
-    rows, stats = generate(llm, args.target, args.max_calls, args.seed, args.per_call, args.price_in, args.price_out)
+    rows, stats = generate(llm, args.target, args.max_calls, args.seed, args.per_call, args.price_in, args.price_out, workers=args.workers)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "train.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     (args.out_dir / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")

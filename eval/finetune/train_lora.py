@@ -64,7 +64,11 @@ def main(argv: list[str]) -> int:
     elapsed = round(time.time() - started, 1)
     args.stats_out.parent.mkdir(parents=True, exist_ok=True)
     args.stats_out.write_text(
-        json.dumps({"train_file": str(args.train), "train_examples": len(ds), "epochs": args.epochs, "steps": trainer.state.global_step, "train_seconds": elapsed}, ensure_ascii=False, indent=2),
+        json.dumps(
+            {"train_file": str(args.train), "train_examples": len(ds), "epochs": args.epochs, "steps": trainer.state.global_step, "train_seconds": elapsed},
+            ensure_ascii=False,
+            indent=2,
+        ),
         encoding="utf-8",
     )
     print(f"학습 {len(ds)}건, {trainer.state.global_step}스텝, {elapsed}초")

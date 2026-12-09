@@ -1,6 +1,7 @@
 """LoRA 학습 데이터 생성·검수 도구 테스트 (가짜 LLM, API 키 불필요)."""
 
 import json
+import threading
 import sys
 from pathlib import Path
 
@@ -30,10 +31,12 @@ def item(n: int, bad: str | None = None) -> dict[str, object]:
 class FakeLLM:
     def __init__(self, replies: list[str | Exception]) -> None:
         self.replies, self.calls = replies, 0
+        self._lock = threading.Lock()
 
     def complete(self, prompt: str) -> Resp:
-        r = self.replies[self.calls % len(self.replies)]
-        self.calls += 1
+        with self._lock:  # 동시 호출에서도 응답이 겹치지 않게
+            r = self.replies[self.calls % len(self.replies)]
+            self.calls += 1
         if isinstance(r, Exception):
             raise r
         return Resp(r)
@@ -72,8 +75,14 @@ def test_generate_filters_dedups_and_counts() -> None:
 def test_generate_stops_at_target_and_excludes_eval_postings() -> None:
     held = load_data()[0]
     reply = json.dumps([{"posting": held["posting"], "expected": held["expected"]}, item(1), item(2), item(3)])
-    rows, stats = generate(FakeLLM([reply]), target=2, max_calls=5, seed=1)
+    rows, stats = generate(FakeLLM([reply]), target=2, max_calls=5, seed=1, workers=1)
     assert len(rows) == 2 and stats["excluded"].get("overlaps_eval") == 1 and stats["calls"] == 1
+
+
+def test_concurrent_batches_stop_after_target_batch() -> None:
+    replies = [json.dumps([item(10 * k + j) for j in range(5)]) for k in range(8)]
+    rows, stats = generate(FakeLLM(replies), target=12, max_calls=8, seed=1, workers=4)
+    assert len(rows) == 12 and stats["calls"] == 4 and len({r["posting"] for r in rows}) == 12
 
 
 def test_cells_are_reproducible() -> None:

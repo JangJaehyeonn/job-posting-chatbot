@@ -1,8 +1,8 @@
 """LoRA 학습 데이터 생성·검수 도구 테스트 (가짜 LLM, API 키 불필요)."""
 
 import json
-import threading
 import sys
+import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eval"))

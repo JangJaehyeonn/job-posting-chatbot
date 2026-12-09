@@ -67,7 +67,9 @@ def main() -> int:
     rows = []
     for q in questions:
         message = q["question"]
-        if q["category"] in {"analyze", "match"}:
+        if q.get("posting"):
+            message = message + "\n" + q["posting"]
+        elif q["category"] in {"analyze", "match"}:
             message = message.replace("(본문 붙여넣기)", "").strip() + "\n" + SAMPLE_POSTING
         calls_before = bot.answerer.quota.used
         start = time.perf_counter()

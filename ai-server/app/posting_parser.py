@@ -66,7 +66,17 @@ _MIN_CUES = 3
 
 
 def looks_like_posting(text: str) -> bool:
-    """메시지가 공고 본문 붙여넣기인지 판단한다. 제목 줄 2개 이상, 또는 긴 글에 공고 단서어 3종 이상."""
+    """메시지가 공고 본문 붙여넣기인지 판단한다. 제목 줄 2개 이상, 또는 긴 글에 공고 단서어 3종 이상.
+
+    "이 공고랑 맞아?" 같은 질문 한 줄 뒤에 공고를 붙인 경우도 있어서, 첫 줄을 뺀 나머지도 본다.
+    """
+    if _posting_body(text):
+        return True
+    lines = text.strip().splitlines()
+    return len(lines) > 2 and _posting_body("\n".join(lines[1:]))
+
+
+def _posting_body(text: str) -> bool:
     if len(text) < 80:
         return False
     if heading_count(text) >= 2:

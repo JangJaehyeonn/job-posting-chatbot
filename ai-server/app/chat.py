@@ -16,10 +16,14 @@ from app.rag import BigramBM25Retriever, load_knowledge_nodes
 from app.risk import detect_risks
 from app.saramin import JobSource, QuotaExceeded
 
-_HANDOFF = re.compile(r"(사람|상담원|담당자).{0,6}(연결|이랑|하고|대화)|직접\s*물어")
+# "사람인"(사이트 이름)은 사람 상담 요청이 아니다
+_HANDOFF = re.compile(r"(사람(?!인)|상담원|상담사|담당자).{0,6}(연결|이랑|하고|대화|상담|통화)|직접\s*물어|봇\s*말고")
 _SEARCH_NOUN = re.compile(r"(공고|채용|뽑는|뽑아|모집|자리|일자리|구인)")
 _LOCATION = re.compile(r"(판교|성남|분당|수원|강남|송파|서초|강동|서울|경기|화성)")
-_ADVICE_CUE = re.compile(r"(얼마|뭐야|무엇|차이|어떻게|해도\s*돼|될까|되나|의미|괜찮|정상|떨어|보통|왜|어때|뭐\s*하는|알\s*수)")
+_ADVICE_CUE = re.compile(
+    r"(얼마|뭐야|무엇|차이|어떻게|해도\s*돼|될까|할까|해야\s*(하|돼|될)|결정해|되나|의미|괜찮|정상|떨어|보통|왜|어때|뭐\s*하는|알\s*수"
+    r"|예상\s*연봉|(연봉|급여|월급).{0,12}(숫자|예상|추정|찍|대충))"
+)
 _MATCH_CUE = re.compile(r"(내\s*(경험|이력|스펙)|지원\s*가능|맞[아는]|충족)")
 _STOP = {
     "공고",

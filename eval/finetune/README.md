@@ -4,14 +4,15 @@ GitHub Actions에는 GPU가 없어 CI에서는 학습하지 않는다. 아래는
 
 1. Colab 런타임을 **T4 GPU**로 바꾸고 저장소를 받는다.
    ```
-   !git clone https://github.com/JangJaehyeonn/job-posting-chatbot && cd job-posting-chatbot
-   !pip install -q transformers peft trl datasets accelerate bitsandbytes
+   !git clone https://github.com/JangJaehyeonn/job-posting-chatbot
+   %cd job-posting-chatbot
+   !pip install -q -e ./ai-server transformers peft trl datasets accelerate bitsandbytes
    ```
 2. 학습/평가 데이터를 나눈다 (48건 중 `hard`에서 고르게 뽑은 7건이 평가, 나머지 41건 학습).
    ```
    !python eval/finetune/prepare_data.py
    ```
-3. 학습하고 평가용 공고를 예측한다 (기본 모델 `Qwen/Qwen2.5-1.5B-Instruct`, 3 epoch).
+3. 학습하고 평가용 공고를 예측한다 (기본 모델 `Qwen/Qwen2.5-1.5B-Instruct`, 3 epoch). T4에서 약 2분 걸린다 (학습 41건, 약 30 스텝).
    ```
    !python eval/finetune/train_lora.py
    ```

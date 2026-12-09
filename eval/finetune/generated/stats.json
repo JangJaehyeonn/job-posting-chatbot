@@ -1,0 +1,42 @@
+{
+  "count": 1594,
+  "target": 2000,
+  "seed": 7,
+  "calls": 500,
+  "failed_calls": 3,
+  "max_calls": 500,
+  "excluded": {
+    "empty_field": 338,
+    "overlaps_eval": 1,
+    "ungrounded": 551
+  },
+  "format_distribution": {
+    "bilingual": 360,
+    "long_intro": 118,
+    "mixed_list": 319,
+    "sentence": 103,
+    "standard": 412,
+    "varied": 282
+  },
+  "role_distribution": {
+    "UI/UX 디자인": 91,
+    "건설·시설": 106,
+    "교육": 95,
+    "기획·PM": 97,
+    "데이터 분석": 99,
+    "데이터 엔지니어": 88,
+    "마케팅": 91,
+    "물류": 93,
+    "백엔드 개발": 116,
+    "서비스·고객응대": 107,
+    "영업": 114,
+    "의료·보건": 105,
+    "인사": 99,
+    "제조·생산": 105,
+    "프론트엔드 개발": 82,
+    "회계·재무": 106
+  },
+  "input_tokens": 353503,
+  "output_tokens": 1406264,
+  "estimated_cost_usd": 0.7385
+}

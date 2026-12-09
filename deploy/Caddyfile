@@ -1,0 +1,27 @@
+# DOMAIN의 HTTPS 인증서는 Caddy가 Let's Encrypt로 자동 발급·갱신한다.
+{$DOMAIN} {
+	encode gzip
+
+	# 관리자 API는 밖에서 막는다 (상담원은 서버에서 직접 또는 SSH 터널로 호출)
+	@admin path /api/admin/*
+	respond @admin 404
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /widget/* {
+		root * /srv
+		header Cache-Control "public, max-age=300"
+		file_server
+	}
+
+	handle /demo/* {
+		root * /srv
+		file_server
+	}
+
+	handle {
+		redir /demo/ 302
+	}
+}

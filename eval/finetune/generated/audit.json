@@ -1,0 +1,13 @@
+{
+  "sampled": 100,
+  "judged": 85,
+  "errors": 15,
+  "passed": 84,
+  "pass_rate": 0.9882,
+  "failed": [
+    {
+      "id": "G0763",
+      "reason": "'Java나 Kotlin 기반 서버 개발을 1년 이상 해 보셨다면 좋고'는 '좋고'라는 표현상 우대 사항인데 required에 넣었다. preferred에 들어가야 한다."
+    }
+  ]
+}

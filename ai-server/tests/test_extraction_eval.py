@@ -39,7 +39,8 @@ def test_data_is_wellformed() -> None:
     data = load_data()
     assert len(data) >= 20
     assert sum(r["difficulty"] == "easy" for r in data) == 21
-    assert sum(r["difficulty"] == "hard" for r in data) >= 25
+    assert sum(r["difficulty"] == "hard" for r in data) >= 57
+    assert sum(r.get("split") == "eval" for r in data) == 30
     assert len({r["id"] for r in data}) == len(data)
     for r in data:
         for k in FIELDS:
@@ -92,11 +93,9 @@ def test_rule_baseline_is_perfect_on_easy_and_weak_on_hard() -> None:
     assert by["hard"]["f1"] < 0.6
 
 
-def test_heldout_comes_from_hard_and_spreads_out() -> None:
+def test_heldout_is_all_hard_handwritten() -> None:
     rows = load_data()
     train, held = split(rows)
-    assert len(held) >= 5 and all(r["difficulty"] == "hard" for r in held)
-    ids = sorted(r["id"] for r in rows if r["difficulty"] == "hard")
-    positions = [ids.index(r["id"]) for r in held]
-    assert max(positions) - min(positions) > len(ids) // 2
+    assert len(held) == sum(r["difficulty"] == "hard" for r in rows) >= 57
+    assert all(r["difficulty"] == "hard" for r in held) and all(r["difficulty"] == "easy" for r in train)
     assert len(train) + len(held) == len(rows)

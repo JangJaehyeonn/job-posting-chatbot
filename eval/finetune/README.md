@@ -31,3 +31,8 @@ GitHub Actions에는 GPU가 없어 CI에서는 학습하지 않는다. 아래는
 7. 세 요약의 F1을 `eval/REPORT.md`의 "요건 추출: LoRA vs 프롬프트" 표에 채운다.
 
 정답 데이터는 직접 쓴 가상 공고뿐이다. 평가용 공고는 학습에 쓰지 않는다.
+
+## 학습 데이터 확대 (생성 데이터)
+
+학습 데이터를 Haiku로 1,000~2,000건 만들어 데이터 양별 곡선을 잰다. 생성·검수·Colab 셀·결과 표는 `learning_curve.md`.
+평가는 직접 쓴 `hard` 공고 57건 전부이며 생성 프롬프트와 학습에 쓰지 않는다. 위 2번의 `prepare_data.py`는 이제 `--train-source generated|handwritten`, `--train-size N`을 받는다.

@@ -53,7 +53,8 @@ jobs:
           python eval/finetune/prepare_data.py
           python eval/extract_eval.py --rule --out eval/results/extract-rule.json
           python eval/extract_eval.py --haiku --out eval/results/extract-haiku.json
-          for f in extract-rule extract-haiku; do echo "::group::$f"; cat "eval/results/$f.json"; echo "::endgroup::"; done
+          python eval/extract_eval.py --haiku --heldout eval/finetune/out/heldout_ids.json --out eval/results/extract-haiku-heldout.json
+          for f in extract-rule extract-haiku extract-haiku-heldout; do echo "::group::$f"; cat "eval/results/$f.json"; echo "::endgroup::"; done
       - name: Run eval
         if: inputs.rejudge == '' && inputs.task != 'extract'
         env:

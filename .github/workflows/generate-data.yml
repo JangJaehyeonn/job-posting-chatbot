@@ -1,0 +1,60 @@
+name: Generate training data
+
+# LoRA 학습용 합성 공고를 Haiku로 만들고 Sonnet으로 표본 검수한 뒤, 결과를 PR로 올린다.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "목표 건수"
+        required: true
+        default: "2000"
+      max_calls:
+        description: "LLM 호출 상한 (비용 상한)"
+        required: true
+        default: "500"
+      seed:
+        description: "시드"
+        required: true
+        default: "7"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "./ai-server[dev]"
+      - name: Generate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TARGET: ${{ inputs.target }}
+          MAX_CALLS: ${{ inputs.max_calls }}
+          SEED: ${{ inputs.seed }}
+        run: python eval/finetune/generate_data.py --target "$TARGET" --max-calls "$MAX_CALLS" --seed "$SEED"
+      - name: Audit sample
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python eval/finetune/audit_generated.py
+      - name: Show stats
+        run: |
+          echo "::group::stats"; cat eval/finetune/generated/stats.json; echo "::endgroup::"
+          ls -la eval/finetune/generated
+      - name: Open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="data/generated-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -f eval/finetune/generated
+          git commit -m "data: LoRA 학습용 합성 공고 (target ${{ inputs.target }}, seed ${{ inputs.seed }})" -m "Refs #36"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" --title "data: LoRA 학습용 합성 공고 (seed ${{ inputs.seed }})" --body "Generate training data 워크플로 실행 ${{ github.run_id }} 결과. 통계·검수 결과는 eval/finetune/generated/ 참고. Refs #36"

@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eval"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eval" / "finetune"))
 
-from audit_generated import audit, sample_rows  # noqa: E402
+from audit_generated import audit, parse_verdict, sample_rows  # noqa: E402
 from extract_eval import load_data  # noqa: E402
 from generate_data import build_grid, generate, parse_response, pick_cells, validate  # noqa: E402
 from prepare_data import subset  # noqa: E402
@@ -105,3 +105,10 @@ def test_audit_pass_rate_and_errors() -> None:
     assert (result["judged"], result["errors"], result["passed"]) == (3, 1, 2)
     assert result["pass_rate"] == 0.6667 and result["failed"] == [{"id": "G1", "reason": "구간 오류"}]
     assert len(sample_rows(rows, 2, 1)) == 2 and sample_rows(rows, 2, 1) == sample_rows(rows, 2, 1)
+
+
+def test_parse_verdict_recovers_truncated_and_fenced() -> None:
+    assert parse_verdict('```json\n{"verdict": "pass", "reason": "ok"}\n```') == (True, "ok")
+    assert parse_verdict('{"verdict": "fail", "reason": "우대를 필수에 넣') == (False, "우대를 필수에 넣")
+    assert parse_verdict('{"verdict": "pass"') == (True, "")
+    assert parse_verdict("판정 불가") is None

@@ -42,3 +42,28 @@ jobs:
         with:
           node-version: "22"
       - run: node --check widget/embed.js
+
+  compose:
+    # 로컬 compose(직접 포트)와 운영 오버레이(Caddy HTTPS, DOMAIN=localhost 내부 인증서) 둘 다 띄워서 확인한다.
+    runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: none
+      DB_PASSWORD: ci-only-password
+      DOMAIN: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - name: 운영 설정 검증
+        run: |
+          docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml config -q
+          docker run --rm -e DOMAIN=localhost -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: 로컬 구성 기동
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - run: deploy/smoke.sh
+      - name: 운영 구성 기동 (Caddy)
+        run: |
+          docker compose down
+          docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build --wait --wait-timeout 300
+      - run: BASE=https://localhost CURL_INSECURE=1 CHECK_STATIC=1 deploy/smoke.sh
+      - name: 실패 시 로그
+        if: failure()
+        run: docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml logs --tail 200

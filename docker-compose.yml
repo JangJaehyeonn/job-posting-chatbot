@@ -6,8 +6,14 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-none}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-2000}
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
 
   db:
     image: postgres:16
@@ -17,6 +23,11 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-jobchat-local}
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobchat -d jobchat"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   backend:
     build: ./backend
@@ -30,8 +41,10 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - ai-server
-      - db
+      ai-server:
+        condition: service_healthy
+      db:
+        condition: service_healthy
 
 volumes:
   db-data:

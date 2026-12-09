@@ -1,12 +1,24 @@
 /*
  * 채용공고 상담 챗봇 임베드 위젯.
- * 사용법: <script src="embed.js" data-api="https://백엔드주소" defer></script>
+ * 사용법: <script src="https://백엔드주소/widget/embed.js" defer></script>
+ *   data-api 를 주지 않으면 스크립트를 받은 주소를 백엔드로 쓴다 (로컬 파일·localhost 는 http://localhost:8080).
  * 어느 웹사이트에나 붙으며, 화면 오른쪽 아래에 상담 버튼이 생긴다.
  */
 (function () {
   "use strict";
+  function defaultApi(el) {
+    var local = "http://localhost:8080";
+    if (!el || !el.src) return local;
+    try {
+      var u = new URL(el.src, location.href);
+      if (u.protocol === "file:" || u.hostname === "localhost" || u.hostname === "127.0.0.1") return local;
+      return u.origin;
+    } catch (e) {
+      return local;
+    }
+  }
   var script = document.currentScript;
-  var API = (script && script.getAttribute("data-api")) || "http://localhost:8080";
+  var API = (script && script.getAttribute("data-api")) || defaultApi(script);
   var TITLE = (script && script.getAttribute("data-title")) || "채용공고 상담";
   var sessionId = (function () {
     try {

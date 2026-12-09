@@ -77,7 +77,9 @@ def main() -> int:
         elapsed = time.perf_counter() - start
         llm_called = bot.answerer.quota.used > calls_before
         expected = EXPECTED_INTENT[q["category"]]
-        score = score_row(q, resp.answer, [src.title for src in resp.sources], llm_called)
+        # 근거 번호는 근거 문서로 답하는 경우(지식·위험)에만 매긴다. 공고 추출 LLM 호출은 근거 인용 대상이 아니다.
+        cites_expected = llm_called and resp.intent in {"knowledge", "risk_check"}
+        score = score_row(q, resp.answer, [src.title for src in resp.sources], cites_expected)
         rows.append(
             {
                 "id": q["id"],

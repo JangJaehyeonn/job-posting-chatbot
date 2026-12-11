@@ -6,44 +6,30 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: 목록·상세 응답 구조 확인
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e ./ai-server
+      - name: 실제 키로 검색
         env:
-          KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          LLM_PROVIDER: none
+        working-directory: ai-server
         run: |
-          python3 - <<'PY'
-          import json, os, urllib.parse, urllib.request
-          base = "http://apis.data.go.kr/1051000/recruitment"
-          import urllib.error
-          K = urllib.parse.unquote(os.environ["KEY"].strip())
-          os.environ["KEY"] = K
-          print("key len after unquote", len(K))
-          for b in ("https://apis.data.go.kr/1051000/recruitment", base):
-              try:
-                  q = urllib.parse.urlencode({"serviceKey": os.environ["KEY"], "resultType": "json", "numOfRows": 1})
-                  with urllib.request.urlopen(f"{b}/list?{q}", timeout=30) as r:
-                      print(b, r.status, r.read()[:300]); base = b; break
-              except urllib.error.HTTPError as e:
-                  print(b, e.code, dict(e.headers).get("Server"), e.read()[:500])
-              except Exception as e:
-                  print(b, "conn err", repr(e))
-          def get(op, **p):
-              q = urllib.parse.urlencode({"serviceKey": os.environ["KEY"], "resultType": "json", **p})
-              with urllib.request.urlopen(f"{base}/{op}?{q}", timeout=30) as r:
-                  t = r.read().decode("utf-8", "replace")
-              try:
-                  return json.loads(t)
-              except Exception:
-                  print(op, "NON-JSON:", t[:800]); raise
-          d = get("list", pageNo=1, numOfRows=3, ongoingYn="Y")
-          print("LIST top keys:", {k: (v if not isinstance(v, (list, dict)) else type(v).__name__) for k, v in d.items()})
-          rows = d.get("result") or []
-          print(json.dumps(rows[:2], ensure_ascii=False, indent=1)[:6000])
-          if rows:
-              sn = rows[0].get("recrutPblntSn")
-              for op in ("detail",):
-                  try:
-                      dd = get(op, sn=sn)
-                      print("DETAIL:", json.dumps(dd, ensure_ascii=False, indent=1)[:8000])
-                  except Exception as e:
-                      print(op, "ERR", e)
+          python - <<'PY'
+          from app.main import build_source, source_mode
+          from app.chat import ChatBot
+          src = build_source()
+          print("mode:", source_mode(src))
+          alio = src.sources[0]
+          allp = alio.ongoing()
+          print("ongoing:", len(allp), "quota used:", alio._quota.used)
+          from collections import Counter
+          print("NCS top:", Counter(k for p in allp for k in p.keywords).most_common(12))
+          print("with qualifications:", sum(1 for p in allp if p.qualifications), "with preferred:", sum(1 for p in allp if p.preferred))
+          bot = ChatBot(source=src)
+          for q in ["개발 신입 공고 찾아줘", "경기 전산직 공고", "데이터 공고 보여줘", "성남 백엔드 신입 공고"]:
+              r = bot.handle(q)
+              print("\n### Q:", q, "->", r.intent); print(r.answer[:900])
           PY

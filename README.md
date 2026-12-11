@@ -29,7 +29,7 @@ flowchart LR
   B -->|상담 요청·장애 알림| D[디스코드 웹훅]
   B --> A["AI 서버<br/>FastAPI + LlamaIndex"]
   A --> R{의도 분류}
-  R -->|공고 검색| S["사람인 API<br/>캐시 6h · 하루 450건"]
+  R -->|공고 검색| S["사람인 API + 공공기관 채용정보 API<br/>캐시 6h · 일일 한도"]
   R -->|붙여 넣은 공고| P["규칙 파서 → 못 읽으면 LLM 추출<br/>경험 대조는 코드로 판정"]
   R -->|사기 신호| K["위험 신호 규칙"]
   R -->|안내 질문| G["2-gram BM25 근거 검색 → Haiku 답변"]
@@ -69,7 +69,8 @@ cd backend && mvn spring-boot:run
 
 | 환경 변수 | 설명 |
 | --- | --- |
-| `SARAMIN_ACCESS_KEY` | 사람인 API 키. 없으면 샘플 모드 |
+| `SARAMIN_ACCESS_KEY` | 사람인 API 키 |
+| `DATA_GO_KR_SERVICE_KEY` | 공공데이터포털 공공기관 채용정보 키. 두 키가 모두 없으면 샘플 모드 |
 | `CACHE_TTL_SECONDS` | 검색 결과 캐시 시간 (기본 21600) |
 | `SARAMIN_DAILY_LIMIT` | 하루 호출 상한 (기본 450, API 한도 500) |
 | `LLM_PROVIDER` | `none`(기본) · `ollama` · `anthropic` |

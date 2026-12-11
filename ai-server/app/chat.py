@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 
+from app.alio import ATTRIBUTION as ALIO_ATTRIBUTION
 from app.extractor import EXTRACT_PROMPT, merge, needs_llm, parse_json_output
 from app.llm import Answerer
 from app.matcher import extract_skills, format_rows, match
@@ -68,7 +69,12 @@ def extract_keywords(message: str) -> str:
 
 def _format_posting(p: Posting) -> str:
     meta = [x for x in [p.location, p.experience, p.job_type, p.salary or "연봉 공고에 없음", p.expires_at and f"마감 {p.expires_at}"] if x]
-    return f"• {p.company} — {p.title}\n  " + " · ".join(meta)
+    line = f"• {p.company} — {p.title}\n  " + " · ".join(meta)
+    if p.qualifications:
+        first = next((ln.strip(" ○·-*") for ln in p.qualifications.splitlines() if ln.strip(" ○·-*")), "")
+        if first and first not in ("응시자격", "지원자격"):
+            line += f"\n  응시자격: {first[:80]}"
+    return line
 
 
 @dataclass
@@ -142,6 +148,8 @@ class ChatBot:
         if not postings:
             return ChatResponse(answer=f"'{keywords or text}'에 맞는 공고를 찾지 못했어요. 직무나 지역을 바꿔서 물어봐 주세요.", intent="search")
         note = "\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)." if any(p.sample for p in postings) else ""
+        if any(p.provider == "alio" for p in postings):
+            note += f"\n\n출처: {ALIO_ATTRIBUTION}"
         answer = f"'{keywords}' 관련 공고 {len(postings)}건이에요.\n\n" + "\n".join(_format_posting(p) for p in postings) + note
         return ChatResponse(answer=answer, intent="search", sources=[Source(title=f"{p.company} {p.title}", url=p.url) for p in postings])
 

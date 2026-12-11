@@ -1,0 +1,4 @@
+{"resultCode": 200, "resultMsg": "성공했습니다.", "totalCount": 3, "result": [
+ {"recrutPblntSn": 308016, "instNm": "주택관리공단(주)", "ncsCdNmLst": "건설,기계,전기.전자", "hireTypeNmLst": "청년인턴(채용형)", "workRgnNmLst": "대전,충남", "recrutSeNm": "신입+경력", "pbancEndYmd": "20261218", "recrutPbancTtl": "채용형 인턴 채용공고(주택관리공단 대전충남지사)", "srcUrl": "www.kohom.or.kr", "aplyQlfcCn": "○ 응시자격\r\n· 학력, 어학, 성별, 연령 : 제한없음", "prefCn": "○ 우대내용\r\n· 공동주택관리 기술업무 자격증소지자", "acbgCondNmLst": "학력무관", "ongoingYn": "Y"},
+ {"recrutPblntSn": 308020, "instNm": "가상정보원", "ncsCdNmLst": "정보통신", "hireTypeNmLst": "정규직", "workRgnNmLst": "경기", "recrutSeNm": "신입", "pbancEndYmd": "20261224", "recrutPbancTtl": "전산직(시스템 개발) 신입 채용", "srcUrl": "https://example.go.kr/recruit/1", "aplyQlfcCn": "정보처리기사 소지자 또는 관련 학과 졸업자", "prefCn": "Java, Spring 개발 경험자", "acbgCondNmLst": "대졸(4년)", "ongoingYn": "Y"}
+]}

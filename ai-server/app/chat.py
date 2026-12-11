@@ -154,9 +154,13 @@ class ChatBot:
     def _search(self, text: str) -> ChatResponse:
         keywords = extract_keywords(text)
         try:
-            postings = self.source.search(keywords, count=5)
+            postings = self.source.search(keywords, count=10)
         except QuotaExceeded as exc:
             return ChatResponse(answer=f"{exc} 내일 다시 시도해 주세요.", intent="search", handoff_suggested=True)
+        if "신입" in text:
+            # 검색어에서는 '신입'을 빼고 찾으므로(사람인 검색 품질), 경력만 뽑는 공고는 여기서 거른다.
+            postings = [p for p in postings if not (p.experience and "경력" in p.experience and "신입" not in p.experience)]
+        postings = postings[:5]
         if not postings:
             return ChatResponse(answer=f"'{keywords or text}'에 맞는 공고를 찾지 못했어요. 직무나 지역을 바꿔서 물어봐 주세요.", intent="search")
         note = "\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)." if any(p.sample for p in postings) else ""

@@ -123,3 +123,24 @@ def test_qualification_summary_skips_header_lines() -> None:
     assert _qualification_summary("<공통자격>\n○ (연령) 60세 미만인 사람") == "(연령) 60세 미만인 사람"
     assert _qualification_summary("공통\n[필수] 정보처리기사 소지자") == "[필수] 정보처리기사 소지자"
     assert _qualification_summary("[객실관리]") == ""
+
+
+def test_broad_multi_field_postings_do_not_match_roles_by_ncs() -> None:
+    ps = [
+        _p("wide", "통합 채용 공고", ncs=("정보통신", "건설", "기계")),
+        _p("narrow", "행정직 채용", ncs=("정보통신",)),
+        _p("title", "통합 채용(전산 포함)", ncs=("건설", "기계", "전기")),
+    ]
+    assert [p.id for p in filter_postings(ps, "전산직", 10)] == ["title", "narrow"]
+
+
+def test_newcomer_request_drops_experienced_only() -> None:
+    ps = [_p("old", "전산직 채용", ncs=("정보통신",)), _p("new", "전산직 신입 채용", ncs=("정보통신",))]
+    ps[0].experience, ps[1].experience = "경력", "신입+경력"
+
+    class Fixed:
+        def search(self, keywords: str, count: int = 10) -> list[Posting]:
+            return ps
+
+    resp = ChatBot(source=Fixed()).handle("전산직 신입 공고 찾아줘")
+    assert "전산직 신입 채용" in resp.answer and "• 가상기관 — 전산직 채용\n" not in resp.answer

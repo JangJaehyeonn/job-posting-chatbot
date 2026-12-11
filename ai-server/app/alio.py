@@ -23,6 +23,7 @@ ATTRIBUTION = "공공기관 채용정보: 공공데이터포털(재정경제부 
 PAGE_SIZE = 100
 MAX_PAGES = 20  # 진행 중 공고는 보통 500~600건. 비정상 응답에도 호출이 끝없이 늘지 않게 막는다.
 _SNAPSHOT_KEY = "__ongoing__"
+MAX_NCS_FOR_ROLE_MATCH = 2
 
 # 공공기관 공고는 'NCS 직무분야·근무지역' 이름으로 분류돼 있어서, 사용자가 쓰는 말과 이어 준다.
 # 직무어는 공고 제목과 NCS 분야에서만 찾는다. 본문·기관명까지 보면 "한국체육산업개발", 본문 속 "데이터" 같은 엉뚱한 공고가 섞인다.
@@ -97,10 +98,13 @@ def parse_recruit(raw: dict[str, Any]) -> Posting:
 
 def _match(term: str, p: Posting) -> int:
     """검색어 하나가 공고에 맞으면 점수(제목에서 맞으면 2, 다른 항목이면 1), 아니면 0."""
-    role_area = " ".join([p.title, *p.keywords])
     if term in _ROLE:
         pattern = re.compile(_ROLE[term], re.IGNORECASE)
-        return 2 if pattern.search(p.title) else (1 if pattern.search(role_area) else 0)
+        if pattern.search(p.title):
+            return 2
+        # 여러 직무를 한꺼번에 뽑는 통합 공고는 NCS 분야가 많아 거의 모든 검색에 걸린다. 분야가 적은 공고만 분야로 인정한다.
+        narrow = len(p.keywords) <= MAX_NCS_FOR_ROLE_MATCH
+        return 1 if narrow and any(pattern.search(k) for k in p.keywords) else 0
     if term in _REGION:
         return 1 if _REGION[term] in p.location else 0
     if term in p.title.lower():

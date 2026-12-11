@@ -100,3 +100,26 @@ def test_search_answer_shows_qualification_and_attribution() -> None:
     assert resp.intent == "search"
     assert "가상정보원" in resp.answer and "응시자격: 정보처리기사" in resp.answer
     assert "공공데이터포털" in resp.answer and "연봉 공고에 없음" in resp.answer
+
+
+def _p(pid: str, title: str, company: str = "가상기관", ncs: tuple[str, ...] = (), loc: str = "서울", qual: str = "") -> Posting:
+    return Posting(id=pid, title=title, company=company, url="u", location=loc, keywords=list(ncs), qualifications=qual, provider="alio")
+
+
+def test_role_terms_ignore_institution_names_and_body() -> None:
+    ps = [
+        _p("a", "한국체육산업개발(주) 지원직 채용공고", company="한국체육산업개발(주)", ncs=("이용.숙박",)),
+        _p("b", "계약직 연구원(소아청소년과) 채용", ncs=("보건.의료",), qual="데이터 분석 가능자"),
+        _p("c", "전산직(시스템 개발) 채용", ncs=("정보통신",)),
+        _p("d", "행정직 채용", ncs=("정보통신", "경영.회계.사무")),
+    ]
+    assert [p.id for p in filter_postings(ps, "개발", 10)] == ["c", "d"]
+    assert [p.id for p in filter_postings(ps, "데이터", 10)] == ["c", "d"]
+
+
+def test_qualification_summary_skips_header_lines() -> None:
+    from app.chat import _qualification_summary
+
+    assert _qualification_summary("<공통자격>\n○ (연령) 60세 미만인 사람") == "(연령) 60세 미만인 사람"
+    assert _qualification_summary("공통\n[필수] 정보처리기사 소지자") == "[필수] 정보처리기사 소지자"
+    assert _qualification_summary("[객실관리]") == ""

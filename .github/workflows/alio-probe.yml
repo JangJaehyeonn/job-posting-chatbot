@@ -29,7 +29,7 @@ jobs:
           print("NCS top:", Counter(k for p in allp for k in p.keywords).most_common(12))
           print("with qualifications:", sum(1 for p in allp if p.qualifications), "with preferred:", sum(1 for p in allp if p.preferred))
           bot = ChatBot(source=src)
-          for q in ["개발 신입 공고 찾아줘", "경기 전산직 공고", "데이터 공고 보여줘", "성남 백엔드 신입 공고"]:
+          for q in ["개발 신입 공고 찾아줘", "경기 전산직 공고", "데이터 공고 보여줘", "성남 백엔드 신입 공고", "AI 공고", "국민연금공단 공고"]:
               r = bot.handle(q)
-              print("\n### Q:", q, "->", r.intent); print(r.answer[:900])
+              print("\n### Q:", q, "->", r.intent); print(r.answer[:1400])
           PY

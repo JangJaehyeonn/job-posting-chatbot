@@ -70,11 +70,23 @@ def extract_keywords(message: str) -> str:
 def _format_posting(p: Posting) -> str:
     meta = [x for x in [p.location, p.experience, p.job_type, p.salary or "연봉 공고에 없음", p.expires_at and f"마감 {p.expires_at}"] if x]
     line = f"• {p.company} — {p.title}\n  " + " · ".join(meta)
-    if p.qualifications:
-        first = next((ln.strip(" ○·-*") for ln in p.qualifications.splitlines() if ln.strip(" ○·-*")), "")
-        if first and first not in ("응시자격", "지원자격"):
-            line += f"\n  응시자격: {first[:80]}"
+    summary = _qualification_summary(p.qualifications)
+    if summary:
+        line += f"\n  응시자격: {summary}"
     return line
+
+
+_HEADER_LINE = re.compile(r"^[\[<(【□○◎■●※]*\s*[^\]>)】]{0,14}[\]>)】]?\s*:?$")
+
+
+def _qualification_summary(text: str) -> str:
+    """응시자격 본문에서 '<공통자격>', '[객실관리]' 같은 제목 줄을 건너뛰고 내용이 있는 첫 줄을 고른다."""
+    for raw in text.splitlines():
+        line = raw.strip(" \t○·-*□◎■●")
+        if len(line) < 8 or _HEADER_LINE.match(line):
+            continue
+        return line if len(line) <= 80 else line[:79] + "…"
+    return ""
 
 
 @dataclass

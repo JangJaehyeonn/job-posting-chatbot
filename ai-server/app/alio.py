@@ -25,26 +25,31 @@ MAX_PAGES = 20  # 진행 중 공고는 보통 500~600건. 비정상 응답에도
 _SNAPSHOT_KEY = "__ongoing__"
 
 # 공공기관 공고는 'NCS 직무분야·근무지역' 이름으로 분류돼 있어서, 사용자가 쓰는 말과 이어 준다.
-_ALIASES: dict[str, tuple[str, ...]] = {
-    "개발": ("정보통신", "전산", "개발"),
-    "개발자": ("정보통신", "전산", "개발"),
-    "백엔드": ("정보통신", "전산", "개발"),
-    "프론트엔드": ("정보통신", "전산", "개발"),
-    "it": ("정보통신", "전산"),
-    "전산": ("정보통신", "전산"),
-    "소프트웨어": ("정보통신", "전산", "소프트웨어"),
-    "데이터": ("정보통신", "데이터"),
-    "ai": ("정보통신", "인공지능", "ai"),
-    "인공지능": ("정보통신", "인공지능"),
-    "성남": ("경기",),
-    "판교": ("경기",),
-    "분당": ("경기",),
-    "수원": ("경기",),
-    "화성": ("경기",),
-    "강남": ("서울",),
-    "송파": ("서울",),
-    "서초": ("서울",),
-    "강동": ("서울",),
+# 직무어는 공고 제목과 NCS 분야에서만 찾는다. 본문·기관명까지 보면 "한국체육산업개발", 본문 속 "데이터" 같은 엉뚱한 공고가 섞인다.
+_IT = r"정보통신|전산|(?<![가-힣])개발|소프트웨어|SW|IT|시스템|정보보호|보안"
+_ROLE: dict[str, str] = {
+    "개발": _IT,
+    "개발자": _IT,
+    "백엔드": _IT,
+    "프론트엔드": _IT,
+    "it": _IT,
+    "전산": r"정보통신|전산",
+    "전산직": r"정보통신|전산",
+    "소프트웨어": r"정보통신|소프트웨어|SW",
+    "데이터": r"(?<![가-힣])데이터|빅데이터|정보통신",
+    "ai": r"(?<![A-Za-z])AI(?![A-Za-z])|인공지능",
+    "인공지능": r"(?<![A-Za-z])AI(?![A-Za-z])|인공지능",
+}
+_REGION: dict[str, str] = {
+    "성남": "경기",
+    "판교": "경기",
+    "분당": "경기",
+    "수원": "경기",
+    "화성": "경기",
+    "강남": "서울",
+    "송파": "서울",
+    "서초": "서울",
+    "강동": "서울",
 }
 
 
@@ -90,20 +95,30 @@ def parse_recruit(raw: dict[str, Any]) -> Posting:
     )
 
 
-def _term_matches(term: str, haystack: str) -> bool:
-    return any(alt in haystack for alt in (term, *_ALIASES.get(term, ())))
+def _match(term: str, p: Posting) -> int:
+    """검색어 하나가 공고에 맞으면 점수(제목에서 맞으면 2, 다른 항목이면 1), 아니면 0."""
+    role_area = " ".join([p.title, *p.keywords])
+    if term in _ROLE:
+        pattern = re.compile(_ROLE[term], re.IGNORECASE)
+        return 2 if pattern.search(p.title) else (1 if pattern.search(role_area) else 0)
+    if term in _REGION:
+        return 1 if _REGION[term] in p.location else 0
+    if term in p.title.lower():
+        return 2
+    other = " ".join([p.company, p.location, p.job_type, p.experience, p.education, *p.keywords]).lower()
+    return 1 if term in other else 0
 
 
 def filter_postings(postings: list[Posting], keywords: str, count: int) -> list[Posting]:
-    """모든 검색어가 맞는 공고만 남긴다. 마감이 가까운 순, 같으면 id 순으로 정렬해 결과가 늘 같다."""
+    """모든 검색어가 맞는 공고만 남긴다. 제목에서 맞은 공고 먼저, 같으면 마감이 가까운 순·id 순 (결과가 늘 같다)."""
     terms = [t for t in keywords.lower().split() if t]
-    hits = []
+    scored: list[tuple[int, str, str, Posting]] = []
     for p in postings:
-        haystack = " ".join([p.title, p.company, p.location, p.job_type, p.experience, *p.keywords, p.qualifications, p.preferred]).lower()
-        if all(_term_matches(t, haystack) for t in terms):
-            hits.append(p)
-    hits.sort(key=lambda p: (p.expires_at or "9999", p.id))
-    return hits[:count]
+        scores = [_match(t, p) for t in terms]
+        if all(scores):
+            scored.append((-sum(scores), p.expires_at or "9999", p.id, p))
+    scored.sort(key=lambda x: x[:3])
+    return [x[3] for x in scored[:count]]
 
 
 class AlioClient:

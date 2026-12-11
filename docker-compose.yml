@@ -7,6 +7,7 @@ services:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-2000}
+      DATA_GO_KR_SERVICE_KEY: ${DATA_GO_KR_SERVICE_KEY:-}
     ports:
       - "8000:8000"
     healthcheck:

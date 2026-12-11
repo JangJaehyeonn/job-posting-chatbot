@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 from collections.abc import Callable
 from datetime import date
@@ -50,8 +51,9 @@ class TTLCache:
 class DailyQuota:
     """날짜가 바뀌면 초기화되는 호출 카운터."""
 
-    def __init__(self, limit: int, today: Callable[[], date] = date.today) -> None:
+    def __init__(self, limit: int, today: Callable[[], date] = date.today, name: str = "사람인 API") -> None:
         self.limit = limit
+        self.name = name
         self._today = today
         self._day = today()
         self.used = 0
@@ -61,7 +63,7 @@ class DailyQuota:
             self._day = self._today()
             self.used = 0
         if self.used >= self.limit:
-            raise QuotaExceeded(f"오늘 사람인 API 호출 한도({self.limit}건)를 다 썼습니다.")
+            raise QuotaExceeded(f"오늘 {self.name} 호출 한도({self.limit}건)를 다 썼습니다.")
         self.used += 1
 
 
@@ -117,6 +119,40 @@ class SaraminClient:
         result = [parse_job(j) for j in jobs]
         self._cache.put(cache_key, result)
         return result
+
+
+class MultiSource:
+    """여러 공고 출처를 순서대로 묻고 합친다. 한 출처가 실패해도 나머지 결과는 돌려주되, 실패는 로그로 남긴다."""
+
+    def __init__(self, sources: list[JobSource]) -> None:
+        self.sources = sources
+
+    def search(self, keywords: str, count: int = 10) -> list[Posting]:
+        results: list[Posting] = []
+        errors: list[Exception] = []
+        for src in self.sources:
+            try:
+                results.extend(src.search(keywords, count=count))
+            except Exception as exc:  # noqa: BLE001 - 출처 하나의 장애가 검색 전체를 막지 않게
+                logging.getLogger(__name__).warning("공고 출처 %s 실패: %s", type(src).__name__, exc)
+                errors.append(exc)
+        if not results and errors and len(errors) == len(self.sources):
+            raise errors[0]
+        return _interleave(results, count)
+
+
+def _interleave(postings: list[Posting], count: int) -> list[Posting]:
+    """출처별로 번갈아 담아 한쪽 출처만 보이지 않게 한다 (각 출처 안의 순서는 유지)."""
+    by_provider: dict[str, list[Posting]] = {}
+    for p in postings:
+        by_provider.setdefault(p.provider, []).append(p)
+    queues = list(by_provider.values())
+    out: list[Posting] = []
+    while len(out) < count and any(queues):
+        for q in queues:
+            if q and len(out) < count:
+                out.append(q.pop(0))
+    return out
 
 
 class SampleClient:

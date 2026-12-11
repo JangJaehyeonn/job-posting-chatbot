@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 
+from app.alio import ATTRIBUTION as ALIO_ATTRIBUTION
 from app.extractor import EXTRACT_PROMPT, merge, needs_llm, parse_json_output
 from app.llm import Answerer
 from app.matcher import extract_skills, format_rows, match
@@ -68,7 +69,24 @@ def extract_keywords(message: str) -> str:
 
 def _format_posting(p: Posting) -> str:
     meta = [x for x in [p.location, p.experience, p.job_type, p.salary or "연봉 공고에 없음", p.expires_at and f"마감 {p.expires_at}"] if x]
-    return f"• {p.company} — {p.title}\n  " + " · ".join(meta)
+    line = f"• {p.company} — {p.title}\n  " + " · ".join(meta)
+    summary = _qualification_summary(p.qualifications)
+    if summary:
+        line += f"\n  응시자격: {summary}"
+    return line
+
+
+_HEADER_LINE = re.compile(r"^[\[<(【□○◎■●※]*\s*[^\]>)】]{0,14}[\]>)】]?\s*:?$")
+
+
+def _qualification_summary(text: str) -> str:
+    """응시자격 본문에서 '<공통자격>', '[객실관리]' 같은 제목 줄을 건너뛰고 내용이 있는 첫 줄을 고른다."""
+    for raw in text.splitlines():
+        line = raw.strip(" \t○·-*□◎■●")
+        if len(line) < 8 or _HEADER_LINE.match(line):
+            continue
+        return line if len(line) <= 80 else line[:79] + "…"
+    return ""
 
 
 @dataclass
@@ -136,12 +154,18 @@ class ChatBot:
     def _search(self, text: str) -> ChatResponse:
         keywords = extract_keywords(text)
         try:
-            postings = self.source.search(keywords, count=5)
+            postings = self.source.search(keywords, count=10)
         except QuotaExceeded as exc:
             return ChatResponse(answer=f"{exc} 내일 다시 시도해 주세요.", intent="search", handoff_suggested=True)
+        if "신입" in text:
+            # 검색어에서는 '신입'을 빼고 찾으므로(사람인 검색 품질), 경력만 뽑는 공고는 여기서 거른다.
+            postings = [p for p in postings if not (p.experience and "경력" in p.experience and "신입" not in p.experience)]
+        postings = postings[:5]
         if not postings:
             return ChatResponse(answer=f"'{keywords or text}'에 맞는 공고를 찾지 못했어요. 직무나 지역을 바꿔서 물어봐 주세요.", intent="search")
         note = "\n\n※ 지금은 샘플 데이터입니다(실제 공고 아님)." if any(p.sample for p in postings) else ""
+        if any(p.provider == "alio" for p in postings):
+            note += f"\n\n출처: {ALIO_ATTRIBUTION}"
         answer = f"'{keywords}' 관련 공고 {len(postings)}건이에요.\n\n" + "\n".join(_format_posting(p) for p in postings) + note
         return ChatResponse(answer=answer, intent="search", sources=[Source(title=f"{p.company} {p.title}", url=p.url) for p in postings])
 

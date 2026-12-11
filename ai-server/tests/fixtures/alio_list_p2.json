@@ -1,0 +1,3 @@
+{"resultCode": 200, "resultMsg": "성공했습니다.", "totalCount": 3, "result": [
+ {"recrutPblntSn": 308030, "instNm": "가상데이터진흥원", "ncsCdNmLst": "정보통신,경영.회계.사무", "hireTypeNmLst": "계약직", "workRgnNmLst": "서울", "recrutSeNm": "경력", "pbancEndYmd": "20261215", "recrutPbancTtl": "데이터 분석 경력직 채용", "srcUrl": "", "aplyQlfcCn": "", "prefCn": "", "acbgCondNmLst": "학력무관", "ongoingYn": "Y"}
+]}

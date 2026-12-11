@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 
 class Posting(BaseModel):
-    """사람인 API 검색 결과 한 건 (본문은 API가 주지 않는다)."""
+    """공고 검색 결과 한 건. 사람인은 본문을 주지 않고, 공공기관 채용정보는 응시자격·우대 본문을 준다."""
 
     id: str
     title: str
@@ -21,6 +21,9 @@ class Posting(BaseModel):
     expires_at: str = ""
     active: bool = True
     sample: bool = False
+    provider: str = "saramin"
+    qualifications: str = ""
+    preferred: str = ""
 
 
 class PostingSections(BaseModel):

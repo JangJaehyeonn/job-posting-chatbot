@@ -1,0 +1,36 @@
+name: alio-probe (임시, 머지 전 삭제)
+on:
+  push:
+    branches: ["claude/*-alio-client"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 목록·상세 응답 구조 확인
+        env:
+          KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          base = "http://apis.data.go.kr/1051000/recruitment"
+          def get(op, **p):
+              q = urllib.parse.urlencode({"serviceKey": os.environ["KEY"], "resultType": "json", **p})
+              with urllib.request.urlopen(f"{base}/{op}?{q}", timeout=30) as r:
+                  t = r.read().decode("utf-8", "replace")
+              try:
+                  return json.loads(t)
+              except Exception:
+                  print(op, "NON-JSON:", t[:800]); raise
+          d = get("list", pageNo=1, numOfRows=3, ongoingYn="Y")
+          print("LIST top keys:", {k: (v if not isinstance(v, (list, dict)) else type(v).__name__) for k, v in d.items()})
+          rows = d.get("result") or []
+          print(json.dumps(rows[:2], ensure_ascii=False, indent=1)[:6000])
+          if rows:
+              sn = rows[0].get("recrutPblntSn")
+              for op in ("detail",):
+                  try:
+                      dd = get(op, sn=sn)
+                      print("DETAIL:", json.dumps(dd, ensure_ascii=False, indent=1)[:8000])
+                  except Exception as e:
+                      print(op, "ERR", e)
+          PY

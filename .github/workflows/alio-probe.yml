@@ -14,7 +14,9 @@ jobs:
           import json, os, urllib.parse, urllib.request
           base = "http://apis.data.go.kr/1051000/recruitment"
           import urllib.error
-          print("key len", len(os.environ["KEY"]), "has %", "%" in os.environ["KEY"])
+          K = urllib.parse.unquote(os.environ["KEY"].strip())
+          os.environ["KEY"] = K
+          print("key len after unquote", len(K))
           for b in ("https://apis.data.go.kr/1051000/recruitment", base):
               try:
                   q = urllib.parse.urlencode({"serviceKey": os.environ["KEY"], "resultType": "json", "numOfRows": 1})
@@ -22,6 +24,8 @@ jobs:
                       print(b, r.status, r.read()[:300]); base = b; break
               except urllib.error.HTTPError as e:
                   print(b, e.code, dict(e.headers).get("Server"), e.read()[:500])
+              except Exception as e:
+                  print(b, "conn err", repr(e))
           def get(op, **p):
               q = urllib.parse.urlencode({"serviceKey": os.environ["KEY"], "resultType": "json", **p})
               with urllib.request.urlopen(f"{base}/{op}?{q}", timeout=30) as r:

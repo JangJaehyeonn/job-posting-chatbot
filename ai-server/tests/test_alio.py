@@ -69,7 +69,7 @@ def test_quota_stops_paging() -> None:
 
 def test_search_requires_all_terms_with_aliases() -> None:
     c = _client([])
-    assert [p.id for p in c.search("백엔드 신입")] == ["alio-308020"]
+    assert [p.id for p in c.search("백엔드 신입")] == ["alio-308020"]  # 제목 "전산직(시스템 개발)"
     assert [p.id for p in c.search("성남 개발")] == ["alio-308020"]
     assert c.search("백엔드 부산") == []
     assert [p.id for p in c.search("", count=3)] == ["alio-308030", "alio-308016", "alio-308020"]
@@ -113,8 +113,8 @@ def test_role_terms_ignore_institution_names_and_body() -> None:
         _p("c", "전산직(시스템 개발) 채용", ncs=("정보통신",)),
         _p("d", "행정직 채용", ncs=("정보통신", "경영.회계.사무")),
     ]
-    assert [p.id for p in filter_postings(ps, "개발", 10)] == ["c", "d"]
-    assert [p.id for p in filter_postings(ps, "데이터", 10)] == ["c", "d"]
+    assert [p.id for p in filter_postings(ps, "개발", 10)] == ["c"]
+    assert filter_postings(ps, "데이터", 10) == []
 
 
 def test_qualification_summary_skips_header_lines() -> None:
@@ -125,13 +125,16 @@ def test_qualification_summary_skips_header_lines() -> None:
     assert _qualification_summary("[객실관리]") == ""
 
 
-def test_broad_multi_field_postings_do_not_match_roles_by_ncs() -> None:
+def test_role_terms_match_title_only_and_english_as_words() -> None:
     ps = [
-        _p("wide", "통합 채용 공고", ncs=("정보통신", "건설", "기계")),
-        _p("narrow", "행정직 채용", ncs=("정보통신",)),
-        _p("title", "통합 채용(전산 포함)", ncs=("건설", "기계", "전기")),
+        _p("ncs", "현장작업원 모집공고", ncs=("정보통신",)),
+        _p("en", "Recruitment Announcement for Senior Researcher Positions"),
+        _p("hr", "[인재개발원] 공무직 채용"),
+        _p("it", "IT 운영 계약직 채용"),
+        _p("ai", "AI 체험형 청년인턴"),
     ]
-    assert [p.id for p in filter_postings(ps, "전산직", 10)] == ["title", "narrow"]
+    assert [p.id for p in filter_postings(ps, "개발", 10)] == ["it"]
+    assert [p.id for p in filter_postings(ps, "ai", 10)] == ["ai"]
 
 
 def test_newcomer_request_drops_experienced_only() -> None:

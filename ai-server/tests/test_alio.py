@@ -100,6 +100,7 @@ def test_search_answer_shows_qualification_and_attribution() -> None:
     assert resp.intent == "search"
     assert "가상정보원" in resp.answer and "응시자격: 정보처리기사" in resp.answer
     assert "공공데이터포털" in resp.answer and "연봉 공고에 없음" in resp.answer
+    assert resp.attribution.startswith("공공기관 채용정보") and "사람인" not in resp.attribution
 
 
 def _p(pid: str, title: str, company: str = "가상기관", ncs: tuple[str, ...] = (), loc: str = "서울", qual: str = "") -> Posting:

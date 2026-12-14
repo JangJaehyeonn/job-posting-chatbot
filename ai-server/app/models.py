@@ -59,4 +59,5 @@ class ChatResponse(BaseModel):
     sources: list[Source] = Field(default_factory=list)
     risks: list[RiskSignal] = Field(default_factory=list)
     handoff_suggested: bool = False
-    attribution: str = "Powered by 취업 사람인 (https://www.saramin.co.kr)"
+    # 이 답변에 실제로 쓴 공고 출처. 공고를 쓰지 않은 답변(지식·분석·샘플)은 비워 둔다.
+    attribution: str = ""

@@ -83,10 +83,16 @@
   var handoffBtn = el("button", "", "상담원 연결");
   handoffBtn.type = "button";
   handoffBtn.style.cssText = "font-size:11px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer";
+  // 하단 표기는 실제로 쓴 공고 출처에 맞춘다. 사람인 공고가 한 번이라도 나오면 사람인 이용 조건의 표기를 띄운다.
   var attribution = document.createElement("span");
-  attribution.innerHTML =
-    '사람인 공식 서비스가 아닙니다 · <a href="http://www.saramin.co.kr" target="_blank" rel="noopener">Powered by 취업 사람인</a>';
+  attribution.textContent = "채용 사이트 공식 서비스가 아닙니다";
   foot.appendChild(attribution);
+  function showAttribution(text) {
+    if (!text || text.indexOf("사람인") === -1 || attribution.getAttribute("data-saramin")) return;
+    attribution.setAttribute("data-saramin", "1");
+    attribution.innerHTML =
+      '사람인 공식 서비스가 아닙니다 · <a href="http://www.saramin.co.kr" target="_blank" rel="noopener">Powered by 취업 사람인</a>';
+  }
   foot.appendChild(handoffBtn);
 
   panel.appendChild(head);
@@ -139,6 +145,7 @@
           });
           node.appendChild(src);
         }
+        showAttribution(res.attribution);
         node.appendChild(feedbackButtons(res.answer));
         if (res.handoffSuggested) handoff();
       })

@@ -167,7 +167,12 @@ class ChatBot:
         if any(p.provider == "alio" for p in postings):
             note += f"\n\n출처: {ALIO_ATTRIBUTION}"
         answer = f"'{keywords}' 관련 공고 {len(postings)}건이에요.\n\n" + "\n".join(_format_posting(p) for p in postings) + note
-        return ChatResponse(answer=answer, intent="search", sources=[Source(title=f"{p.company} {p.title}", url=p.url) for p in postings])
+        return ChatResponse(
+            answer=answer,
+            intent="search",
+            sources=[Source(title=f"{p.company} {p.title}", url=p.url) for p in postings],
+            attribution=_attribution(postings),
+        )
 
     def _knowledge(self, text: str) -> ChatResponse:
         nodes = self.retriever.retrieve(QueryBundle(text))
@@ -178,6 +183,16 @@ class ChatBot:
                 handoff_suggested=True,
             )
         return ChatResponse(answer=self.answerer.answer(text, nodes), intent="knowledge", sources=_sources(nodes))
+
+
+SARAMIN_ATTRIBUTION = "Powered by 취업 사람인 (https://www.saramin.co.kr)"
+
+
+def _attribution(postings: list[Posting]) -> str:
+    """답변에 들어간 공고의 출처 표기. 샘플 데이터는 실제 출처가 없으므로 비운다."""
+    labels = {"saramin": SARAMIN_ATTRIBUTION, "alio": ALIO_ATTRIBUTION}
+    providers = sorted({p.provider for p in postings if not p.sample})
+    return " · ".join(labels[pr] for pr in providers if pr in labels)
 
 
 def _sources(nodes: list[NodeWithScore]) -> list[Source]:

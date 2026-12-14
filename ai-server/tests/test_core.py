@@ -146,7 +146,8 @@ def test_api_endpoints() -> None:
     assert c.get("/health").json()["llm_failures"] == 0
     body = c.post("/chat", json={"message": "백엔드 Spring Boot 공고"}).json()
     assert body["intent"] == "search"
-    assert "Powered by 취업 사람인" in body["attribution"]
+    # 샘플 데이터는 실제 출처가 없으므로 사람인 표기를 붙이지 않는다 (사람인 미연동 상태에서 잘못된 출처 표기 방지)
+    assert body["attribution"] == ""
 
 
 def test_question_line_then_pasted_posting() -> None:
